@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>New Tab</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f4f4f2; --fg: #1d1e20; --dim: #63666b; --surface: #fff; --raised: #fff; --hover: #0000000f; --line: #0000001f;
+    --paper: #fff; --ink: #1d1e20; --err: #b3261e; --blur: none;
+    --shadow: 0 1px 2px #0000000f, 0 6px 24px #00000012; --float: 0 2px 6px #0002, 0 16px 48px #0004;
+    --ease: cubic-bezier(.23, 1, .32, 1);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161719; --fg: #ececee; --dim: #a0a3a9; --surface: #232427; --raised: #232427; --hover: #ffffff17; --line: #ffffff24;
+            --paper: #1a1a1a; --ink: #e6e6e6; --err: #ffb4ab; }
+    /* xkcd is black on white: flip it when the page is dark and there is no photo. */
+    :root:not(.photo) #comic img { filter: invert(.9) hue-rotate(180deg); }
+  }
+  /* Over a photo everything is dark glass, whatever the system theme. */
+  .photo { color-scheme: dark; --bg: #16171a; --fg: #fff; --dim: #ffffffc4; --surface: #14161c9e; --raised: #1f2126; --hover: #ffffff21; --line: #ffffff2b;
+           --paper: #fff; --ink: #1d1e20; --err: #ffb4ab; --blur: blur(18px) saturate(1.3); }
+
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; min-height: 100vh; padding: 24px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px;
+         color: var(--fg); font: 16px/1.4 system-ui, sans-serif; overflow-x: clip; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  a { color: inherit; }
+  button { border: 0; border-radius: 10px; padding: 9px 14px; background: var(--hover); cursor: pointer; transition: transform 160ms var(--ease), background-color 120ms ease, opacity 120ms ease; }
+  button:hover { background: var(--line); }
+  button:active { transform: scale(.97); }
+  button:disabled { opacity: .35; pointer-events: none; }
+  :focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  select { appearance: none; border: 0; border-radius: 10px; padding: 9px 32px 9px 14px; cursor: pointer; background: var(--hover) url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="8" fill="none" stroke="%23888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5l5 5 5-5"/></svg>') no-repeat right 12px center; }
+  option { background: var(--raised); color: var(--fg); }
+  /* Browsers that can style the open list get one that matches the page; others show their own. */
+  @supports (appearance: base-select) {
+    select, ::picker(select) { appearance: base-select; }
+    select { align-items: center; }
+    select::picker-icon { display: none; }
+    ::picker(select) { margin-top: 8px; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--raised); color: var(--fg); box-shadow: var(--float);
+                       transform-origin: 32px top; transition: opacity 160ms var(--ease), transform 160ms var(--ease); }
+    option { padding: 9px 14px 9px 10px; border-radius: 9px; font-weight: 400; }
+    option:hover, option:focus-visible { background: var(--hover); outline: 0; }
+    option:checked { font-weight: 600; }
+    @starting-style { ::picker(select):popover-open { opacity: 0; transform: scale(.96); } }
+  }
+
+  #search, #notes { background-color: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); backdrop-filter: var(--blur); }
+  #greeting { margin: 0 0 -4px; font-size: 32px; line-height: 1.2; font-weight: 600; text-align: center; overflow-wrap: anywhere; }
+  #search { display: flex; align-items: center; width: 100%; max-width: 640px; height: 60px; padding: 0 8px; border-radius: 18px; }
+  #search:focus-within { border-color: var(--dim); }
+  #search select { field-sizing: content; height: 42px; padding: 0 34px 0 16px; border-radius: 12px; font-weight: 600; }
+  #q { flex: 1; min-width: 0; height: 100%; padding: 0 14px 0 16px; border: 0; background: none; font-size: 18px; outline: 0; }
+  ::placeholder { color: var(--dim); opacity: 1; }
+
+  nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 800px; }
+  .tile { position: relative; }
+  .link { display: block; width: 116px; height: 100%; padding: 14px 6px 12px; border-radius: 18px; background: none; text-align: center; text-decoration: none; overflow-wrap: anywhere; font-size: 15px; font-weight: 500; }
+  .link:hover { background: var(--hover); }
+  button.link:active { transform: none; }
+  :is(.link, #icon) b { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin: 0 auto 10px; border: 1px solid var(--line); border-radius: 18px;
+            background: var(--surface); box-shadow: var(--shadow); font-size: 24px; font-weight: 600; transition: transform 160ms var(--ease); }
+  .link:active b { transform: scale(.95); }
+  /* Site icons are drawn for light backgrounds. */
+  :is(.link, #icon) b:has(img) { background: #fff; }
+  :is(.link, #icon) img { width: 32px; height: 32px; object-fit: contain; }
+  .add b { background: none; border-style: dashed; border-color: var(--dim); box-shadow: none; font-weight: 400; }
+  .pen { position: absolute; top: 4px; right: 4px; padding: 5px; line-height: 0; border-radius: 8px; background: none; opacity: 0; }
+  .tile:hover .pen, .pen:focus-visible { opacity: 1; }
+  @media (hover: none) { .pen { opacity: 1; } }
+  .photo nav { text-shadow: 0 1px 6px #000a; }
+  .photo .link b { text-shadow: none; }
+
+  /* Fixed height, so nothing above moves when the comic arrives or the spot is hidden. */
+  #spot { width: 100%; max-width: 680px; height: 340px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  #tabs { display: flex; gap: 8px; }
+  #tabs button { padding: 6px 12px; background: none; color: var(--dim); font-size: 14px; font-weight: 500; }
+  #tabs button:hover, #tabs button[aria-pressed=true] { color: var(--fg); }
+  #tabs button[aria-pressed=true] { text-decoration: underline; text-underline-offset: 6px; }
+  .photo #tabs, .photo #greeting { text-shadow: 0 1px 6px #000a; }
+  #panel { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  #card { max-width: 100%; border-radius: 16px; background: var(--paper); color: var(--ink); overflow: hidden; opacity: 0; transition: opacity 200ms ease; box-shadow: var(--shadow); }
+  #card.ready { opacity: 1; }
+  #comic { display: block; margin: 0 auto; padding: 18px 20px 14px; border-radius: 0; background: none; cursor: zoom-in; }
+  #comic:active { transform: none; }
+  #comic img { display: block; max-width: 100%; max-height: 208px; margin: auto; }
+  #card footer { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 4px 8px 8px 20px; font-size: 14px; }
+  #card a { text-decoration: none; opacity: .7; }
+  #card a:hover { opacity: 1; text-decoration: underline; }
+  #card footer button { padding: 5px 12px; background: #8882; font-weight: 500; }
+  #card footer button:hover { background: #8884; }
+  #notes { flex: 1; min-height: 0; width: 100%; border-radius: 16px; line-height: 1.55; overflow: auto; overflow-wrap: anywhere; }
+  #notes:focus-within { border-color: var(--dim); }
+  .tiptap { min-height: 100%; padding: 18px 20px; outline: 0; white-space: pre-wrap; }
+  .tiptap > :first-child { margin-top: 0; }
+  .tiptap :is(p, ul, ol, pre, blockquote) { margin: 0; }
+  .tiptap :is(h1, h2, h3, h4, h5, h6) { margin: 8px 0 4px; font-size: 17px; line-height: 1.4; font-weight: 600; }
+  .tiptap h1 { font-size: 22px; }
+  .tiptap h2 { font-size: 19px; }
+  .tiptap :is(ul, ol) { padding-left: 22px; }
+  .tiptap ul[data-type=taskList] { padding: 0; list-style: none; }
+  .tiptap li[data-checked] { display: flex; }
+  .tiptap li > label { margin: 0; line-height: inherit; }
+  .tiptap li > label input { width: 16px; height: 16px; margin: 0 12px 0 0; vertical-align: -2px; accent-color: var(--fg); cursor: pointer; }
+  .tiptap li > div { flex: 1; min-width: 0; }
+  .tiptap li[data-checked=true] > div { color: var(--dim); text-decoration: line-through; }
+  .tiptap :is(code, pre) { padding: 1px 6px; border-radius: 6px; background: var(--hover); font-size: 14px; }
+  .tiptap pre { padding: 10px 14px; }
+  .tiptap pre code { padding: 0; background: none; }
+  .tiptap blockquote { padding-left: 14px; border-left: 2px solid var(--line); }
+  .tiptap hr { border: 0; border-top: 1px solid var(--line); }
+  .tiptap [data-type=emoji], #menu span { font-variant-emoji: emoji; }
+  .tiptap a { cursor: pointer; }
+  .tiptap .is-editor-empty::before { content: attr(data-placeholder); float: left; height: 0; color: var(--dim); pointer-events: none; }
+  #menu { width: 220px; z-index: 1; padding: 6px; border: 1px solid var(--line); border-radius: 14px; background: var(--raised); color: var(--fg); box-shadow: var(--float); }
+  #menu div { padding: 5px 10px; border-radius: 9px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #menu :is([aria-selected=true], :hover) { background: var(--hover); }
+
+  #hint { position: fixed; left: 16px; bottom: 16px; padding: 8px 10px; background: none; font-size: 13px; opacity: .7; }
+  #hint:hover, #hint:focus-visible { opacity: 1; }
+  .photo #hint { text-shadow: 0 1px 4px #000; }
+  kbd { display: inline-block; min-width: 24px; padding: 1px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--hover); font: inherit; font-size: 13px; text-align: center; text-shadow: none; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; margin: 0 0 20px; }
+  dd { margin: 0; }
+  @media (hover: none), (max-width: 640px) { #hint { display: none; } }
+  #gear { position: fixed; right: 16px; bottom: 16px; padding: 10px; line-height: 0; background: none; opacity: .6; }
+  #gear:hover, #gear:focus-visible { opacity: 1; background: var(--hover); }
+  dialog { width: 400px; max-width: calc(100% - 32px); border: 1px solid var(--line); border-radius: 20px; padding: 24px; background: var(--raised); color: var(--fg); box-shadow: var(--float);
+           transition: opacity 200ms var(--ease), transform 200ms var(--ease); }
+  dialog::backdrop { background: #0006; }
+  h2 { margin: 0 0 18px; font-size: 20px; font-weight: 600; }
+  @starting-style { dialog[open] { opacity: 0; transform: scale(.96); } }
+  #zoom { width: fit-content; background: #fff; color: #1d1e20; cursor: zoom-out; }
+  #zoom img { display: block; max-width: 100%; margin: auto; }
+  #zoom p { max-width: 560px; margin: 16px auto 0; font-size: 15px; text-align: center; }
+  #zoom p:empty { display: none; }
+  label { display: block; margin-bottom: 16px; font-size: 14px; font-weight: 500; color: var(--dim); }
+  label input, label select { width: 100%; margin-top: 6px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background-color: var(--hover); color: var(--fg); font-size: 16px; font-weight: 400; }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 6px 0 14px; }
+  .grid button { height: 66px; padding: 8px; display: flex; align-items: end; border-radius: 14px; background: var(--hover) center / cover; }
+  .grid button[aria-pressed=true] { outline: 2px solid var(--fg); outline-offset: 2px; }
+  .grid span { color: #fff; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
+  .grid button:not([style]) span { color: var(--fg); text-shadow: none; }
+  small { display: block; margin-bottom: 14px; font-size: 13px; color: var(--dim); }
+  .error { margin: 0 0 14px; color: var(--err); }
+  .error:empty { display: none; }
+  .x { position: absolute; top: 18px; right: 18px; padding: 8px; line-height: 0; background: none; color: var(--dim); }
+  .named { display: flex; align-items: end; gap: 12px; }
+  .named label { flex: 1; }
+  #icon b { width: 48px; height: 48px; margin: 0 0 16px; border-radius: 14px; font-size: 20px; }
+  #icon img { width: 26px; height: 26px; }
+  .ends { display: flex; justify-content: space-between; align-items: center; margin-top: 24px; }
+  .ends .main { margin-left: auto; padding: 10px 28px; background: var(--fg); color: var(--raised); font-weight: 500; }
+  #delete { margin-left: -14px; background: none; color: var(--err); }
+  #delete:hover { text-decoration: underline; }
+  .row { display: flex; gap: 8px; margin-top: 8px; }
+  .row button { flex: 1; font-weight: 500; }
+  .row .main { background: var(--fg); color: var(--raised); }
+  @media (max-width: 640px) { body { gap: 24px; } #greeting { font-size: 26px; } .link { width: 108px; } #q { font-size: 16px; } #gear { position: static; } }
+  @media (prefers-reduced-motion: reduce) { *, ::picker(select) { transform: none !important; } }
+</style>
+<body>
+<h1 id="greeting"></h1>
+<form id="search" role="search">
+  <select class="engine" aria-label="Search with"></select>
+  <input id="q" aria-label="Search or ask" placeholder="Search, ask or type an address" autocomplete="off" autocapitalize="off">
+</form>
+<nav aria-label="Quick links"></nav>
+<section id="spot">
+  <div id="panel"></div>
+  <p class="error" role="alert"></p>
+  <div id="tabs"><button data-show="comic">Comic</button><button data-show="notes">Notes</button></div>
+</section>
+<button id="hint">Press <kbd>?</kbd> for shortcuts</button>
+<button id="gear" aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="9.5" stroke-width="3" stroke-dasharray="3.7 3.76"/></svg></button>
+
+<dialog id="site" aria-labelledby="site-title" closedby="any">
+  <form novalidate>
+    <h2 id="site-title"></h2>
+    <button type="button" class="x close" aria-label="Close" title="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <div class="named"><span id="icon"></span><label>Name <input id="name" maxlength="40" autocomplete="off" autofocus></label></div>
+    <label>Address <input id="url" inputmode="url" autocomplete="off" placeholder="example.com"></label>
+    <label>Position <select id="position"></select></label>
+    <p class="error" role="alert"></p>
+    <div class="ends"><button type="button" id="delete">Delete</button><button class="main">Save</button></div>
+  </form>
+</dialog>
+
+<dialog id="settings" closedby="any" aria-labelledby="title">
+  <h2 id="title"></h2>
+  <label>Your name <input id="user" maxlength="40" autocomplete="given-name"></label>
+  <div class="pair">
+  <label>Search with <select class="engine"></select></label>
+  <label>Show in a new tab <select id="start"><option value="comic">Comic</option><option value="notes">Notes</option><option value="off">Nothing</option></select></label>
+  </div>
+  <div id="looks">
+    <small>Background</small>
+    <div class="grid"></div>
+    <small>Your own photo is shrunk and kept only in this browser. Clearing site data removes it.</small>
+    <p class="error" role="alert"></p>
+    <input type="file" id="file" accept="image/*" hidden>
+  </div>
+  <div class="row"><button class="main close" id="ready"></button></div>
+</dialog>
+
+<dialog id="keys" closedby="any" aria-labelledby="keys-title">
+  <h2 id="keys-title">Shortcuts</h2>
+  <dl>
+    <dt><kbd>S</kbd> or <kbd>/</kbd></dt><dd>Search</dd>
+    <dt><kbd>Shift</kbd> <kbd>S</kbd></dt><dd>Choose search engine</dd>
+    <dt><kbd>1</kbd> to <kbd>9</kbd></dt><dd>Open a site</dd>
+    <dt><kbd>A</kbd></dt><dd>Add site</dd>
+    <dt><kbd>N</kbd></dt><dd>Notes</dd>
+    <dt><kbd>C</kbd></dt><dd>Comic</dd>
+    <dt><kbd>E</kbd></dt><dd>Settings</dd>
+    <dt><kbd>?</kbd></dt><dd>This list</dd>
+    <dt><kbd>Esc</kbd></dt><dd>Close, or leave the note</dd>
+  </dl>
+  <div class="row"><button class="main close">Done</button></div>
+</dialog>
+
+<dialog id="zoom" aria-label="Comic"><img alt=""><p></p></dialog>
+
+<script>
+  const engines = {
+    Google: "https://www.google.com/search?q=",
+    DuckDuckGo: "https://duckduckgo.com/?q=",
+    Claude: "https://claude.ai/new?q=",
+    ChatGPT: "https://chatgpt.com/?q=",
+    Grok: "https://grok.com/?q=",
+  };
+  const starterSites = [
+    ["YouTube", "https://www.youtube.com"],
+    ["Gmail", "https://mail.google.com"],
+    ["GitHub", "https://github.com"],
+    ["Reddit", "https://www.reddit.com"],
+    ["Wikipedia", "https://en.wikipedia.org"],
+  ];
+  // Free Unsplash photos: key, name, photographer, image id.
+  const photos = [
+    ["space", "Space", "Jeremy Thomas", "1465101046530-73398c7f28ca"],
+    ["aurora", "Aurora", "Lightscape", "1531366936337-7c912a4589a7"],
+    ["mountains", "Peaks", "Alessio Soggetti", "1551309292-e185c0b6e22a"],
+    ["forest", "Mist", "Inggrid Koe", "1486707471592-8e7eb7e36f78"],
+    ["ocean", "Ocean", "Mike Iukhtenko", "1468657988500-aca2be09f4c6"],
+    ["desert", "Dunes", "Jeremy Bishop", "1502526830269-3bf50994d57c"],
+    ["city", "City", "Benni Talent", "1492086517200-9393d4eb53bf"],
+  ];
+  // xkcd by Randall Munroe, CC BY-NC 2.5. Backup for when /comic is not there: number and image name.
+  const comics = "149 sandwich,221 random_number,303 compiling,327 exploits_of_a_mom,386 duty_calls,435 purity,552 correlation,605 extrapolating,688 self_description,722 computer_problems,773 university_website,903 extended_mind,927 standards,936 password_strength,974 the_general_problem,979 wisdom_of_the_ancients,1053 ten_thousand,1156 conditioning,1168 tar,1171 perl_problems,1205 is_it_worth_the_time,1343 manuals,1349 shouldnt_be_hard,1445 efficiency,1513 code_quality,1627 woosh,1739 fixing_problems,1782 team_chat".split(",");
+
+  const $ = (selector) => document.querySelector(selector);
+  const make = (tag, props, ...children) => {
+    const el = Object.assign(document.createElement(tag), props);
+    el.append(...children);
+    return el;
+  };
+  const get = (key) => { try { return localStorage.getItem(key); } catch { return null; } };
+  const set = (key, value) => { try { localStorage.setItem(key, value); return true; } catch { return false; } };
+  const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+
+  // Only http(s), so nothing typed or saved can run a javascript: address.
+  function parseUrl(text) {
+    try {
+      const url = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(text) ? text : "https://" + text);
+      // Chrome turns "a b" into the host "a%20b" instead of rejecting it.
+      return /^https?:$/.test(url.protocol) && !url.hostname.includes("%") ? url.href : null;
+    } catch {
+      return null;
+    }
+  }
+
+  // --- Search ---
+  const engine = () => engines[get("engine")] ? get("engine") : "Google";
+  const engineSelects = document.querySelectorAll(".engine");
+  function showEngine() { for (const select of engineSelects) select.value = engine(); }
+  for (const select of engineSelects) {
+    select.append(...Object.keys(engines).map((name) => make("option", { textContent: name })));
+    select.onchange = () => { set("engine", select.value); for (const other of engineSelects) other.value = select.value; };
+  }
+  $("#search").onsubmit = (event) => {
+    event.preventDefault();
+    const text = $("#q").value.trim();
+    if (!text) return;
+    // "github.com/x" is an address; "next.js" and "hello world" are searches.
+    const address = /^(https?:\/\/\S+|localhost(:\d+)?(\/\S*)?|([\w-]+\.)+(?!(js|ts|jsx|tsx|json|css|html|txt)\b)[a-z]{2,}(:\d+)?([/?#]\S*)?)$/i.test(text);
+    const local = /^localhost/i.test(text) ? "http://" : "";
+    location.href = (address && parseUrl(local + text)) || engines[$("#search select").value] + encodeURIComponent(text);
+  };
+
+  // --- Shortcuts: keep the list in #keys the same ---
+  const focusSearch = () => $("#q").focus();
+  const shortcuts = {
+    "/": focusSearch,
+    s: focusSearch,
+    a: () => editSite(-1),
+    e: () => $("#gear").click(),
+    n: () => showSpot("notes", true),
+    c: () => showSpot("comic"),
+    "?": () => $("#keys").showModal(),
+  };
+  function chooseEngine() {
+    const select = $("#search select");
+    select.focus();
+    // Ready to type after choosing. The list hands focus back to the dropdown first, so wait for that.
+    select.addEventListener("change", () => setTimeout(focusSearch), { once: true });
+    try { select.showPicker(); } catch {} // older browsers: the arrow keys still work
+  }
+  $("#hint").onclick = shortcuts["?"];
+  addEventListener("keydown", (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.closest("input, select, dialog, [contenteditable]")) return;
+    const { key, shiftKey } = event;
+    const run = /^[1-9]$/.test(key) ? sites[key - 1] && (() => nav.children[key - 1].firstChild.click())
+      : shiftKey && key.toLowerCase() === "s" ? chooseEngine : shortcuts[key.toLowerCase()];
+    if (!run || event.repeat) return;
+    event.preventDefault();
+    run();
+  });
+
+  // --- Greeting ---
+  // Each list has the same length; % is where the name goes.
+  const greetings = {
+    morning: ["Good morning%", "Morning%. What's first?", "Rise and shine%", "Fresh start%", "Hello%. Coffee yet?", "New day%. Let's go"],
+    afternoon: ["Good afternoon%", "Hello again%", "How's the day going%?", "Keep going%", "Hey%. What's next?", "Halfway there%"],
+    evening: ["Good evening%", "Evening%. Winding down?", "Nice work today%", "Hey%. One last thing?", "Welcome back%", "Almost done%?"],
+    night: ["Still up%?", "Night owl mode%", "Late one%?", "Quiet hours%", "Burning the midnight oil%?", "Sleep soon%?"],
+  };
+  // A new one on every load, never the same twice in a row.
+  const pick = ((Number(get("greeting")) || 0) + 1 + Math.floor(Math.random() * 5)) % 6;
+  set("greeting", pick);
+  function showGreeting() {
+    const hour = new Date().getHours(), name = get("name");
+    const part = hour < 5 || hour >= 22 ? "night" : hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
+    $("#greeting").textContent = greetings[part][pick].replace("%", () => name ? ", " + name : "");
+  }
+  // A tab can stay open all day.
+  document.addEventListener("visibilitychange", showGreeting);
+
+  // --- Tiles ---
+  const nav = $("nav"), site = $("#site"), siteError = $("#site .error");
+  let sites = loadSites(), current = -1; // current -1 = adding a new site
+
+  function loadSites() {
+    try {
+      const saved = JSON.parse(get("sites"));
+      if (Array.isArray(saved)) return saved;
+    } catch {}
+    return starterSites;
+  }
+
+  function saveSites(next) {
+    if (!set("sites", JSON.stringify(next))) {
+      siteError.textContent = "Could not save. Storage is full or blocked.";
+      return false;
+    }
+    sites = next;
+    showSites();
+    return true;
+  }
+
+  // Asks the site itself, so no icon service sees the list. The letter stays if nothing loads.
+  function loadIcon(icon, url) {
+    const paths = ["/favicon.ico", "/apple-touch-icon.png"];
+    const img = make("img", { alt: "", referrerPolicy: "no-referrer" });
+    img.onload = () => icon.replaceChildren(img);
+    img.onerror = () => { if (paths.length) img.src = new URL(paths.shift(), url); };
+    img.onerror();
+  }
+
+  function tile(tag, letter, name) {
+    const icon = make("b", { ariaHidden: "true" }, letter);
+    const link = make(tag, { className: "link" }, icon, name);
+    const box = make("div", { className: "tile" }, link);
+    nav.append(box);
+    return { box, link, icon };
+  }
+
+  function showSites() {
+    nav.replaceChildren();
+    sites.forEach(([name, url], i) => {
+      const { box, link, icon } = tile("a", [...name][0].toUpperCase(), name);
+      link.href = url;
+      loadIcon(icon, url);
+      box.append(make("button", { className: "pen", title: "Edit", ariaLabel: "Edit " + name, onclick: () => editSite(i), innerHTML: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>' }));
+    });
+    const add = tile("button", "+", "Add site").link;
+    add.classList.add("add");
+    add.onclick = () => editSite(-1);
+  }
+
+  function editSite(i) {
+    current = i;
+    const adding = i < 0, places = sites.length + adding;
+    [$("#name").value, $("#url").value] = sites[i] ?? ["", ""];
+    $("#site-title").textContent = adding ? "Add site" : "Edit site";
+    $("#position").replaceChildren(...Array.from({ length: places }, (_, n) => make("option", { textContent: n + 1 })));
+    $("#position").selectedIndex = adding ? places - 1 : i;
+    siteError.textContent = "";
+    $("#delete").hidden = adding;
+    showIcon();
+    site.showModal();
+  }
+
+  // The same icon the tile will get: the site's own, or a letter.
+  function showIcon() {
+    const url = parseUrl($("#url").value.trim());
+    const letter = [...($("#name").value.trim() || (url ? new URL(url).hostname.replace(/^www\./, "") : "+"))][0].toUpperCase();
+    const icon = make("b", { ariaHidden: "true" }, letter); // a new one each time, so a slow old icon cannot land here
+    $("#icon").replaceChildren(icon);
+    if (url && /\.|^localhost$/.test(new URL(url).hostname)) loadIcon(icon, url);
+  }
+  let typing;
+  $("#site form").oninput = ({ target }) => { if (target.id !== "position") { clearTimeout(typing); typing = setTimeout(showIcon, 400); } };
+
+  $("#site form").onsubmit = (event) => {
+    event.preventDefault();
+    const url = parseUrl($("#url").value.trim());
+    if (!url) { siteError.textContent = "Enter a valid web address."; $("#url").focus(); return; }
+    const entry = [$("#name").value.trim() || new URL(url).hostname.replace(/^www\./, ""), url];
+    const others = current < 0 ? sites : sites.toSpliced(current, 1);
+    if (saveSites(others.toSpliced($("#position").selectedIndex, 0, entry))) site.close();
+  };
+  $("#delete").onclick = () => { if (saveSites(sites.toSpliced(current, 1))) site.close(); };
+
+  // --- The spot under the tiles: one thing at a time ---
+  const panel = $("#panel"), tabs = document.querySelectorAll("#tabs button");
+  const start = () => get("spot") ?? "comic"; // what a new tab opens with
+  let showing;
+  // Kept per tab: a refresh stays where you were, a new tab opens with the default.
+  const lastShown = () => { try { return sessionStorage.getItem("showing"); } catch { return null; } };
+
+  let comicTurn = 0;
+
+  // Seed = day number, so there is one comic a day. It is kept, so later tabs show it at once.
+  async function showComic(seed) {
+    const turn = ++comicTurn;
+    let comic = null;
+    try { comic = JSON.parse(get("comic")); } catch {}
+    if (comic?.seed !== seed) {
+      try {
+        const response = await fetch("comic?seed=" + seed);
+        comic = { seed, ...await response.json() };
+        if (seed === today) set("comic", JSON.stringify(comic));
+      } catch {
+        if (!comic || seed !== today) {
+          const [num, name] = comics[seed % comics.length].split(" ");
+          comic = { num, title: name.replaceAll("_", " "), img: `https://imgs.xkcd.com/comics/${name}.png`, alt: "" };
+        }
+      }
+      if (turn !== comicTurn || showing !== "comic") return; // something else was picked meanwhile
+    }
+    const img = make("img", { alt: "xkcd comic: " + comic.title, title: comic.alt });
+    const card = make("div", { id: "card" },
+      make("button", { id: "comic", title: "Click to enlarge", ariaLabel: "Enlarge comic: " + comic.title, onclick() {
+        Object.assign($("#zoom img"), { src: comic.img, alt: img.alt });
+        $("#zoom p").textContent = comic.alt;
+        $("#zoom").showModal();
+      } }, img),
+      make("footer", {},
+        make("a", { href: `https://xkcd.com/${comic.num}/` }, `xkcd: ${comic.title}`),
+        make("button", { onclick: () => showComic(Math.floor(Math.random() * 1e6)) }, "Another")));
+    img.onload = () => card.classList.add("ready");
+    img.onerror = () => { $("#comic").replaceWith(make("p", { style: "margin: 16px" }, "The comic could not load. You may be offline.")); card.classList.add("ready"); };
+    img.src = comic.img;
+    panel.replaceChildren(card);
+  }
+
+  // --- Notes ---
+  const notes = make("div", { id: "notes" });
+  let editor; // a promise, so the editor is loaded once and only when it is needed
+
+  function saveNote(html) {
+    $("#spot .error").textContent = set("note", html) ? "" : "Not saved. Storage is full or blocked.";
+  }
+  function loadEditor() {
+    return editor ??= new Promise((resolve, reject) => {
+      document.head.append(make("script", { src: "notes.js", onload: resolve, onerror: reject }));
+    }).then(() => {
+      notes.replaceChildren();
+      const markdown = (get("notes") ?? "").replace(/^[^\S\n]*([-*] )?\[([ x]?)\] /gim, (_, dash, x) => `- [${x || " "}] `);
+      return startNotes({ element: notes, html: get("note"), markdown, save: saveNote });
+    });
+  }
+  async function showNotes(focus) {
+    // The saved note is on screen at once; the editor takes its place when it is ready.
+    if (!editor) notes.innerHTML = `<div class="tiptap">${get("note") ?? ""}</div>`;
+    panel.replaceChildren(notes);
+    try {
+      const ready = await loadEditor();
+      if (focus && showing === "notes") ready.commands.focus("end");
+    } catch {
+      editor = null;
+      $("#spot .error").textContent = "The notes editor could not load. Your note is safe.";
+    }
+  }
+
+  function showSpot(name, focus) {
+    showing = name;
+    try { sessionStorage.setItem("showing", name); } catch {}
+    $("#spot .error").textContent = "";
+    for (const tab of tabs) tab.setAttribute("aria-pressed", tab.dataset.show === name);
+    if (name === "comic") showComic(today);
+    else if (name === "notes") showNotes(focus);
+    else panel.replaceChildren();
+  }
+  for (const tab of tabs) tab.onclick = () => showSpot(tab.dataset.show, true);
+
+  // --- Backgrounds ---
+  const settings = $("#settings"), themeError = $("#settings .error"), file = $("#file"), grid = $(".grid");
+  const photoUrl = (id, width) => `https://images.unsplash.com/photo-${id}?w=${width}&q=70&auto=format&fit=crop`;
+
+  function showTheme() {
+    const theme = get("theme") ?? "space";
+    const preset = photos.find(([key]) => key === theme);
+    const image = theme === "photo" ? get("photo") : preset && photoUrl(preset[3], 1920);
+    document.documentElement.classList.toggle("photo", !!image);
+    // The dark colour shows while the photo loads, so white text is readable from the start.
+    document.body.style.background = image ? `linear-gradient(#0004, #0006), url("${image}") center / cover no-repeat fixed #16171a` : "";
+    for (const button of grid.children) button.setAttribute("aria-pressed", button.dataset.theme === (image ? theme : "plain"));
+  }
+
+  function setTheme(theme, photo) {
+    const saved = (!photo || set("photo", photo)) && set("theme", theme);
+    themeError.textContent = saved ? "" : "Could not save. The photo may be too big, or storage is blocked.";
+    showTheme();
+  }
+
+  // localStorage holds about 5 MB, so photos are scaled to at most 1920px and saved as JPEG.
+  async function shrink(source) {
+    const img = make("img", { src: URL.createObjectURL(source) });
+    try {
+      await img.decode();
+      const scale = Math.min(1, 1920 / Math.max(img.naturalWidth, img.naturalHeight));
+      const canvas = make("canvas", { width: Math.max(1, Math.round(img.naturalWidth * scale)), height: Math.max(1, Math.round(img.naturalHeight * scale)) });
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.8);
+    } finally {
+      URL.revokeObjectURL(img.src);
+    }
+  }
+
+  // The first visit asks for a name and the defaults; the gear shows the same form with the backgrounds.
+  function openSettings(first) {
+    $("#title").textContent = first ? "Welcome" : "Settings";
+    $("#ready").textContent = first ? "Start" : "Done";
+    $("#looks").hidden = first;
+    $("#user").value = get("name") ?? "";
+    $("#start").value = start();
+    settings.showModal();
+  }
+  $("#user").oninput = () => { set("name", $("#user").value.trim()); showGreeting(); };
+  $("#user").onkeydown = (event) => { if (event.key === "Enter") settings.close(); };
+  $("#start").onchange = () => { set("spot", $("#start").value); showSpot(start()); };
+  settings.onclose = () => { if (get("name") === null) set("name", ""); }; // asked once, also when left empty
+
+  $("#gear").onclick = () => {
+    const own = make("button", { title: "Use your own photo" }, make("span", {}, "Upload yours"));
+    own.dataset.theme = "photo";
+    if (get("photo")) own.style.backgroundImage = `url("${get("photo")}")`;
+    // First click brings a saved photo back; clicking it again picks a new one.
+    own.onclick = () => { if (get("photo") && get("theme") !== "photo") setTheme("photo"); else file.click(); };
+    const none = make("button", { onclick: () => setTheme("plain") }, make("span", {}, "None"));
+    none.dataset.theme = "plain";
+    grid.replaceChildren(...photos.map(([key, name, author, id]) => {
+      const button = make("button", { title: `Photo by ${author} on Unsplash`, onclick: () => setTheme(key) }, make("span", {}, name));
+      button.dataset.theme = key;
+      button.style.backgroundImage = `url("${photoUrl(id, 240)}")`;
+      return button;
+    }), none, own);
+    themeError.textContent = "";
+    showTheme();
+    openSettings(false);
+  };
+  file.onchange = async () => {
+    const picked = file.files[0];
+    file.value = "";
+    if (!picked) return;
+    try {
+      const photo = await shrink(picked);
+      setTheme("photo", photo);
+      grid.lastChild.style.backgroundImage = `url("${get("photo")}")`;
+    } catch {
+      themeError.textContent = "This browser could not read that image. Try a JPG or PNG.";
+    }
+  };
+
+  // --- Shared ---
+  for (const button of document.querySelectorAll(".close")) button.onclick = () => button.closest("dialog").close();
+  $("#zoom").onclick = () => $("#zoom").close();
+  // Another tab changed something: pick it up.
+  addEventListener("storage", ({ key }) => {
+    if (!key || key === "sites") { site.close(); sites = loadSites(); showSites(); } // an open form may point at the wrong tile
+    if (!key || key === "engine") showEngine();
+    if (!key || key === "theme" || key === "photo") showTheme();
+    if (!key || key === "name") showGreeting();
+    if (key === "note") editor?.then((ready) => ready.commands.setContent(get("note") ?? "", { emitUpdate: false }));
+  });
+
+  showTheme();
+  showEngine();
+  showSites();
+  showGreeting();
+  showSpot(lastShown() ?? start());
+  if (get("name") === null) openSettings(true);
+  if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

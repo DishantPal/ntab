@@ -1,0 +1,20 @@
+{
+  "name": "ntab",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/index.html src/notes.js src/sw.js --bundle --minify --target=es2022 --loader:.html=copy --outdir=dist",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "@tiptap/core": "^3.35.3",
+    "@tiptap/extension-emoji": "^3.35.3",
+    "@tiptap/extension-list": "^3.35.3",
+    "@tiptap/extensions": "^3.35.3",
+    "@tiptap/markdown": "^3.35.3",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
+    "esbuild": "^0.28.2",
+    "wrangler": "^4.177.0"
+  }
+}

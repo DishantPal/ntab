@@ -1,0 +1,41 @@
+// Opens the page and the notes editor from this computer every time, then refreshes the copies in the background.
+const PAGE = "page", IMAGES = "images", KEEP = 6;
+
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+  event.waitUntil(caches.open(PAGE).then((cache) => cache.addAll(["./", "notes.js"])));
+});
+self.addEventListener("activate", (event) => event.waitUntil(clients.claim()));
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.mode === "navigate") event.respondWith(page(event, "./"));
+  else if (request.url === new URL("notes.js", registration.scope).href) event.respondWith(page(event, "notes.js"));
+  // Only the big background and the comic. Site icons are left to the browser's own cache.
+  else if (/^https:\/\/(imgs\.xkcd\.com\/|images\.unsplash\.com\/.*w=1920)/.test(request.url)) event.respondWith(image(event));
+});
+
+async function page(event, path) {
+  const cache = await caches.open(PAGE);
+  const saved = await cache.match(path);
+  const fresh = fetch(path, { cache: "no-cache" }).then(async (response) => {
+    if (response.ok) await cache.put(path, response.clone());
+    return response;
+  });
+  if (!saved) return fresh;
+  event.waitUntil(fresh.catch(() => {}));
+  return saved;
+}
+
+async function image({ request }) {
+  const cache = await caches.open(IMAGES);
+  const saved = await cache.match(request.url);
+  if (saved) return saved;
+  const response = await fetch(request);
+  if (response.ok || response.type === "opaque") {
+    await cache.put(request.url, response.clone()).catch(() => {}); // a full disk must not hide the image
+    const keys = await cache.keys();
+    await Promise.all(keys.slice(0, -KEEP).map((key) => cache.delete(key)));
+  }
+  return response;
+}
