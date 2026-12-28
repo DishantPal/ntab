@@ -61,6 +61,7 @@ test("shortcuts work outside fields only", async ({ home: page }) => {
   await press("n");
   await expect(page.locator(".tiptap[contenteditable=true]")).toBeFocused();
   await press("Escape");
+  await expect(page.locator(".tiptap[contenteditable=true]")).not.toBeFocused(); // the editor lets go on the next frame
   for (const key of ["s", "/"]) {
     await press(key);
     await expect(page.locator("#q")).toBeFocused();
