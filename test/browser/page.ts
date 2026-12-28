@@ -4,7 +4,7 @@ const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
 
 /** Nothing leaves this computer: images are a dot, other sites say "hi". */
 export async function offlineWeb(context: BrowserContext) {
-  await context.route((url) => url.hostname !== "127.0.0.1", (route) => {
+  await context.route((url) => url.protocol.startsWith("http") && url.hostname !== "127.0.0.1", (route) => {
     const { hostname } = new URL(route.request().url());
     if (/xkcd|unsplash/.test(hostname)) return route.fulfill({ contentType: "image/png", body: PNG });
     if (route.request().isNavigationRequest()) return route.fulfill({ contentType: "text/html", body: "hi" });

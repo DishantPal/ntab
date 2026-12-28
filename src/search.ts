@@ -1,6 +1,6 @@
 // The search bar and the list under it.
 import { $, $$, make } from "./dom.ts";
-import { ENGINES, engineUrl, ownEngines, SITES } from "./engines.ts";
+import { BROWSER, ENGINES, engineUrl, ownEngines, SITES } from "./engines.ts";
 import { addToNotes } from "./notes.ts";
 import { suggest, word, type Row } from "./omni.ts";
 import { showSpot } from "./spot.ts";
@@ -10,6 +10,9 @@ import { store } from "./timer.ts";
 import { clock, length } from "./timer/parse.ts";
 import { newId } from "./timer/store.ts";
 import { toast } from "./undo.ts";
+
+// The one browser call the extension needs.
+declare const chrome: { search: { query(options: { text: string; disposition: "CURRENT_TAB" | "NEW_TAB" }): void } };
 
 const input = $<HTMLInputElement>("#q"), list = $("#found"), selects = $$<HTMLSelectElement>(".engine");
 const dialog = $<HTMLDialogElement>("#engines"), error = $("#engines .error");
@@ -48,7 +51,7 @@ const saveOpened = (urls: string[]) => set("opened", JSON.stringify(urls.slice(0
 const find = () => {
   const own = ownEngines(), names = own.map(([name]) => word(name));
   // Your own engine wins over a built-in one with the same name.
-  const targets = [...own, ...[...SITES, ...ENGINES].filter(([name]) => !names.includes(word(name)))];
+  const targets = [...own, ...[...SITES, ...ENGINES].filter((engine) => engine !== BROWSER && !names.includes(word(engine[0])))];
   return suggest(input.value, { engine: engine(), targets, sites: allSites(), opened: opened() });
 };
 const open = () => !list.hidden;
@@ -69,7 +72,7 @@ function show() {
   // A plain search with nothing to add to it needs no list.
   if (!rows.length || (rows.length === 1 && !input.value.trimStart().startsWith("@"))) return close();
   list.replaceChildren(...rows.map((row, i) => {
-    const line = make("div", { id: "found-" + i, role: "option", onclick: () => act(row), onmousedown: (event) => event.preventDefault() }, make("b", {}, row.text), make("span", {}, row.detail ?? ""));
+    const line = make("div", { id: "found-" + i, role: "option", onclick: (event) => act(row, event.ctrlKey || event.metaKey), onmousedown: (event) => event.preventDefault() }, make("b", {}, row.text), make("span", {}, row.detail ?? ""));
     if (row.kind === "go" && row.forget) line.append(make("button", { type: "button", className: "gone", title: "Forget", ariaLabel: "Forget " + row.text, tabIndex: -1, onclick: (event) => { event.stopPropagation(); forget(row.url); } }, "×"));
     return line;
   }));
@@ -89,12 +92,18 @@ function fill(text: string) {
   show();
 }
 
-function act(row: Row) {
+function go(url: string, newTab: boolean) {
+  const words = url.startsWith("browser:") ? decodeURIComponent(url.slice(8)) : null;
+  if (words !== null) chrome.search.query({ text: words, disposition: newTab ? "NEW_TAB" : "CURRENT_TAB" });
+  else if (newTab) window.open(url, "_blank", "noopener");
+  else location.href = url;
+}
+function act(row: Row, newTab = false) {
   if (row.kind === "fill") return fill(row.fill);
   if (row.kind === "go") {
     if (row.typed) saveOpened([row.url, ...opened().filter((url) => url !== row.url)]);
-    location.href = row.url;
-    return;
+    if (newTab) { input.value = ""; close(); }
+    return go(row.url, newTab);
   }
   if (row.kind === "timer" && (row.entry.bad || !row.entry.task)) return;
   input.value = "";
@@ -121,18 +130,19 @@ export function startSearch() {
       openEngines();
     };
   }
-  $("#search").onsubmit = (event) => {
-    event.preventDefault();
+  const enter = (newTab: boolean) => {
     if (!open()) { rows = find(); picked = 0; }
-    if (rows[picked]) act(rows[picked]);
+    if (rows[picked]) act(rows[picked], newTab);
   };
+  $("#search").onsubmit = (event) => { event.preventDefault(); enter(false); };
   input.oninput = show;
   input.onblur = close;
   input.onfocus = () => { if (input.value.trim()) show(); };
   input.onkeydown = (event) => {
     if (event.isComposing) return;
     const row = rows[picked];
-    if (event.key === "Escape") { if (open()) close(); else input.blur(); }
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) enter(true);
+    else if (event.key === "Escape") { if (open()) close(); else input.blur(); }
     else if (!open()) return;
     else if (event.key === "ArrowDown") mark(picked + 1);
     else if (event.key === "ArrowUp") mark(picked - 1);

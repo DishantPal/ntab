@@ -3,7 +3,7 @@ import { make } from "./dom.ts";
 import { engineUrl } from "./engines.ts";
 import { parseUrl } from "./address.ts";
 import { get, isPair, KEYS, remove, set, type Key } from "./storage.ts";
-import { clean } from "./timer/store.ts";
+import { clean, noteChanges } from "./timer/store.ts";
 
 type Data = Partial<Record<Key, string>>;
 const current = (): Data => Object.fromEntries(KEYS.map((key) => [key, get(key)]).filter(([, value]) => value !== null));
@@ -19,7 +19,12 @@ export function download() {
 /** Replaces everything here with the file. Returns a way back. Throws, with nothing changed, when that is not possible. */
 export function restore(text: string) {
   const data = read(text), before = current();
-  const put = (next: Data) => KEYS.every((key) => (next[key] === undefined ? (remove(key), true) : true)) && KEYS.every((key) => next[key] === undefined || set(key, next[key]));
+  // Entries that go away here are noted as deleted, or sync would bring them back.
+  const timer = (next?: string) => JSON.stringify(noteChanges(clean(JSON.parse(get("timer") ?? "null")), clean(JSON.parse(next ?? "null"))));
+  const put = (next: Data) => {
+    for (const key of KEYS) if (next[key] === undefined && key !== "timer") remove(key);
+    return KEYS.every((key) => (key === "timer" ? set(key, timer(next[key])) : next[key] === undefined || set(key, next[key])));
+  };
   if (!put(data)) {
     put(before);
     throw new Error("Not restored. This browser does not have enough storage.");

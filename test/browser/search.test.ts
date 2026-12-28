@@ -9,6 +9,17 @@ test("a plain search shows no list; Enter goes", async ({ home: page }) => {
   await page.waitForURL("https://www.google.com/search?q=hello%20%26%20co");
 });
 
+test("Ctrl+Enter and Ctrl+click open a new tab and keep this one", async ({ home: page, context }) => {
+  await page.fill("#q", "lofi");
+  let [tab] = await Promise.all([context.waitForEvent("page"), page.press("#q", "Control+Enter")]);
+  await tab.waitForURL("https://www.google.com/search?q=lofi");
+  await page.fill("#q", "wiki");
+  [tab] = await Promise.all([context.waitForEvent("page"), page.click(rows + " >> text=Wikipedia", { modifiers: ["Control"] })]);
+  await tab.waitForURL("https://en.wikipedia.org/**");
+  await expect(page).toHaveURL("http://127.0.0.1:8130/");
+  await expect(page.locator("#q")).toHaveValue("");
+});
+
 test("addresses are remembered, offered and forgotten", async ({ home: page }) => {
   await page.fill("#q", "news.example.org/today");
   await page.press("#q", "Enter");

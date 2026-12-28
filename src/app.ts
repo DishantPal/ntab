@@ -4,10 +4,12 @@ import { $, $$ } from "./dom.ts";
 import { showClock, showGreeting, startGreeting } from "./greeting.ts";
 import { reloadNote } from "./notes.ts";
 import { showEngines, startSearch } from "./search.ts";
+import { inExtension } from "./platform.ts";
 import { openSettings, startSettings } from "./settings.ts";
 import { startShortcuts } from "./shortcuts.ts";
 import { lastSpot, showSpot, startSpot } from "./spot.ts";
 import { get, type Key } from "./storage.ts";
+import { keepInSync } from "./sync/extension.ts";
 import { reloadSites, startTiles } from "./tiles.ts";
 import { startTimer, store } from "./timer.ts";
 
@@ -37,5 +39,13 @@ addEventListener("storage", ({ key }) => refresh(key as Key | null)); // another
 // A tab can stay open all day.
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { showGreeting(); showClock(); store.reload(); } });
 
-if (get("name") === null) openSettings(true);
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+const welcome = () => { if (get("name") === null) openSettings(true); };
+if (inExtension) {
+  const isNew = get("synced") === null;
+  // After the first paint, so a new tab is never slower for it. Someone who uses the site already is not asked again.
+  setTimeout(() => keepInSync((changed) => {
+    changed.forEach(refresh);
+    if (isNew && changed.includes("spot")) showSpot(startSpot());
+  }).then(welcome));
+} else welcome();
+if (!inExtension && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});

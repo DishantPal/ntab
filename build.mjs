@@ -1,19 +1,35 @@
-// src -> dist. The page carries its own styles and code, so it paints without waiting for anything else.
+// src -> dist (the site) and, with "extension", src -> dist-extension.
 import { build } from "esbuild";
 import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 
-await rm("dist", { recursive: true, force: true });
-await mkdir("dist");
-const options = { bundle: true, minify: true, target: "es2022", format: "esm", logLevel: "warning" };
-const inline = async (entry, format) => (await build({ ...options, format, entryPoints: [entry], write: false, outdir: "dist" })).outputFiles[0].text.trim();
+const extension = process.argv.includes("extension"), SITE = process.env.SITE ?? "https://ntab.fyi"; // tests use a local one
+const out = !extension ? "dist" : process.env.SITE ? "dist-extension-test" : "dist-extension";
+await rm(out, { recursive: true, force: true });
+await mkdir(out);
 
-const [css, js, html] = await Promise.all([inline("src/style.css"), inline("src/app.ts", "iife"), readFile("src/index.html", "utf8")]);
-const swap = (page, tag, text) => {
-  if (!page.includes(tag)) throw new Error(`src/index.html has no ${tag}`);
-  return page.replace(tag, () => text);
+const options = { bundle: true, minify: true, target: "es2022", format: "esm", logLevel: "warning", define: { EXTENSION: String(extension), SITE: JSON.stringify(SITE) } };
+const text = async (entry) => (await build({ ...options, format: "iife", entryPoints: [entry], write: false, outdir: out })).outputFiles[0].text.trim();
+const swap = (page, tag, code) => {
+  if (!page.includes(tag)) throw new Error(`No ${tag} in the page`);
+  return page.replace(tag, () => code);
 };
-await Promise.all([
-  writeFile("dist/index.html", swap(swap(html, '<link rel="stylesheet" href="style.css">', `<style>${css}</style>`), '<script src="app.ts"></script>', `<script>${js}</script>`)),
-  build({ ...options, entryPoints: { notes: "src/notes/editor.ts", timer: "src/timer/view.ts", sw: "src/sw.js" }, outdir: "dist" }),
-  ...["words.txt", "words-license.txt"].map((name) => copyFile("src/timer/" + name, "dist/" + name)),
-]);
+const [css, js, html] = await Promise.all([text("src/style.css"), text("src/app.ts"), readFile("src/index.html", "utf8")]);
+const styled = swap(html, '<link rel="stylesheet" href="style.css">', `<style>${css}</style>`), app = '<script src="app.ts"></script>';
+const entries = { notes: "src/notes/editor.ts", timer: "src/timer/view.ts" };
+
+if (extension) {
+  // Extensions may not run code that is written inside the page.
+  const manifest = JSON.parse(await readFile("src/extension/manifest.json", "utf8"));
+  manifest.host_permissions = [`${SITE}/*`];
+  await writeFile(`${out}/index.html`, swap(styled, app, '<script src="app.js"></script>'));
+  await writeFile(`${out}/app.js`, js);
+  await writeFile(`${out}/manifest.json`, JSON.stringify(manifest, null, 2));
+  for (const size of [16, 48, 128]) await copyFile(`src/extension/icon-${size}.png`, `${out}/icon-${size}.png`);
+} else {
+  // The site carries its code in the page, so it paints without waiting for anything else.
+  await writeFile(`${out}/index.html`, swap(styled, app, `<script>${js}</script>`));
+  await writeFile(`${out}/sync.html`, swap(await readFile("src/sync/sync.html", "utf8"), '<script src="site.ts"></script>', `<script>${await text("src/sync/site.ts")}</script>`));
+  entries.sw = "src/sw.js";
+}
+await build({ ...options, entryPoints: entries, outdir: out });
+for (const name of ["words.txt", "words-license.txt"]) await copyFile(`src/timer/${name}`, `${out}/${name}`);
