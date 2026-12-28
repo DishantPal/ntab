@@ -27,3 +27,7 @@ To try the extension: `chrome://extensions`, Developer mode, Load unpacked, pick
 When it gets its Chrome Web Store id, add that to `EXTENSIONS` in `src/sync/shared.ts`.
 
 Word suggestions use [SCOWL](src/timer/words-license.txt).
+
+## Licence
+
+The code is [MIT](LICENSE). The word list, the fonts and the photo in `src/pages/shots` keep their own licences. Comics are by [xkcd](https://xkcd.com/license.html), for non-commercial use only.
