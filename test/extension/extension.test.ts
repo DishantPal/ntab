@@ -91,7 +91,7 @@ test("without the site it works alone, and the site still wins when they first m
   await keep(site, { name: "Dishant", sites: TILES });
   await context.route("**/sync", (route) => route.abort());
   const page = await tab();
-  await expect(page.locator("#title")).toHaveText("Welcome", { timeout: 15_000 });
+  await expect(page.locator("#title")).toHaveText("Welcome", { timeout: 4000 });
   await page.fill("#user", "Someone");
   await page.click("#ready");
   await page.press("body", "t");
@@ -102,6 +102,24 @@ test("without the site it works alone, and the site still wins when they first m
   await synced(next);
   await expect(next.locator("#greeting")).toContainText("Dishant");
   expect(await site.evaluate(() => [localStorage.name, localStorage.sites, JSON.parse(localStorage.timer).log.length])).toEqual(["Dishant", TILES, 1]);
+});
+
+test("a slow site: the welcome form comes anyway, and goes away when the site has the name", async ({ context, site }) => {
+  await keep(site, { name: "Dishant" });
+  await context.route("**/sync", async (route) => { await new Promise((done) => setTimeout(done, 3500)); await route.continue(); });
+  const page = await context.newPage();
+  await page.goto("chrome://newtab/", { waitUntil: "commit" }); // the page only counts as loaded once the slow part is
+  await expect(page.locator("#settings")).toBeVisible({ timeout: 3300 });
+  await expect(page.locator("#greeting")).toContainText("Dishant", { timeout: 8000 });
+  await expect(page.locator("#settings")).toBeHidden();
+});
+
+test("the welcome form does not interrupt someone who is typing", async ({ context, tab }) => {
+  await context.route("**/sync", (route) => route.abort());
+  const page = await tab();
+  await page.fill("#q", "half a thought");
+  await page.waitForTimeout(3000);
+  await expect(page.locator("#settings")).toBeHidden();
 });
 
 test("searches with the browser's own engine, and shows the comic", async ({ site, tab }) => {

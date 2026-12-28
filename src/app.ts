@@ -39,13 +39,17 @@ addEventListener("storage", ({ key }) => refresh(key as Key | null)); // another
 // A tab can stay open all day.
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { showGreeting(); showClock(); store.reload(); } });
 
-const welcome = () => { if (get("name") === null) openSettings(true); };
+// Never over someone who is already typing; the next new tab asks then.
+const welcome = () => { if (get("name") === null && !document.querySelector("dialog[open]") && !$<HTMLInputElement>("#q").value) openSettings(true); };
 if (inExtension) {
   const isNew = get("synced") === null;
   // After the first paint, so a new tab is never slower for it. Someone who uses the site already is not asked again.
+  // A site that is slow or blocked holds the question up for 2 seconds at most.
+  const late = setTimeout(welcome, 2000);
   setTimeout(() => keepInSync((changed) => {
     changed.forEach(refresh);
+    if (changed.includes("name") && $("#title").textContent === "Welcome") $<HTMLDialogElement>("#settings").close(); // the site knew the answer after all
     if (isNew && changed.includes("spot")) showSpot(startSpot());
-  }).then(welcome));
+  }).then(() => { clearTimeout(late); welcome(); }));
 } else welcome();
 if (!inExtension && "serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});

@@ -1,6 +1,6 @@
 # ntab plan
 
-A personal new tab / home page: fast, small, works offline, keeps everything in the browser. No accounts, no tracking.
+A personal new tab / home page: fast, small, works offline, keeps everything in the browser. No accounts, no ads.
 
 ## Sprint 1: the website (live)
 

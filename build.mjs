@@ -47,5 +47,5 @@ async function buildPages() {
     await writeFile(`${out}/${name}.html`, swap(page, `<a href="${name}">`, `<a href="${name}" aria-current="page">`));
   }
   for (const name of await readdir(from + "shots")) await copyFile(`${from}shots/${name}`, `${out}/${name}`);
-  for (const name of ["robots.txt", "sitemap.xml"]) await copyFile(from + name, `${out}/${name}`);
+  for (const name of ["robots.txt", "sitemap.xml", "_headers"]) await copyFile(from + name, `${out}/${name}`);
 }

@@ -2,6 +2,11 @@ node_modules/
 dist/
 dist-extension*/
 *.zip
+chrome-store/
 .wrangler/
 test-results/
 playwright-report/
+
+# Third-party agent skills (tracked in skills-lock.json)
+.agents/
+.claude/skills/

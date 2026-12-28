@@ -1,0 +1,3 @@
+# The extension opens /sync in every new tab. "no-transform" keeps Cloudflare from adding its analytics script there.
+/sync
+  Cache-Control: public, max-age=0, must-revalidate, no-transform

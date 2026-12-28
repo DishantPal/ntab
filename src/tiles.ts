@@ -39,9 +39,11 @@ export function reloadSites() {
   show();
 }
 
+// Gmail does not let other pages show its /favicon.ico. This is Google's own copy.
+const ICONS: Record<string, string> = { "mail.google.com": "https://ssl.gstatic.com/ui/v1/icons/mail/rfr/gmail.ico" };
 // Asks the site itself, so no icon service sees the list. The letter stays if nothing loads.
 function loadIcon(icon: HTMLElement, url: string) {
-  const paths = ["/favicon.ico", "/apple-touch-icon.png"];
+  const own = ICONS[new URL(url).hostname], paths = [...(own ? [own] : []), "/favicon.ico", "/apple-touch-icon.png"];
   const img = make("img", { alt: "", referrerPolicy: "no-referrer" });
   const tryNext = () => { if (paths.length) img.src = new URL(paths.shift()!, url).href; };
   img.onload = () => icon.replaceChildren(img);
