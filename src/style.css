@@ -202,6 +202,7 @@ label input, label select { width: 100%; margin-top: 6px; padding: 11px 14px; bo
 .grid span { color: #fff; font-size: 13px; font-weight: 600; text-shadow: 0 1px 4px #000, 0 0 2px #000; }
 .grid button:not([style]) span { color: var(--fg); text-shadow: none; }
 small { display: block; margin-bottom: 14px; font-size: 13px; color: var(--dim); }
+#intro { margin: -8px 0 18px; color: var(--dim); font-size: 15px; }
 .error { margin: 0 0 14px; color: var(--err); }
 .error:empty { display: none; }
 .x { position: absolute; top: 18px; right: 18px; padding: 8px; line-height: 0; background: none; color: var(--dim); }

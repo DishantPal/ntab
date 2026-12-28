@@ -1,0 +1,74 @@
+<!-- How to use ntab: home page setup, timer and shortcuts | Set ntab as your home page in Chrome, Edge, Firefox or Safari, and learn the timer line, @ searches and keyboard shortcuts. -->
+<div class="doc">
+<h1>Guide</h1>
+<p class="lead">You can use ntab without reading any of this. These are the parts you might not find by yourself.</p>
+<nav class="toc" aria-label="On this page"><a href="guide#home-page">Home page</a><a href="guide#timer">Timer</a><a href="guide#search">Search bar</a><a href="guide#notes">Notes</a><a href="guide#keys">Shortcuts</a><a href="guide#backup">Backup</a></nav>
+<div>
+<section id="home-page">
+  <h2>Make it your home page</h2>
+  <p>Use the address <code>https://ntab.fyi</code>. Menu names can differ a little between versions.</p>
+  <h3>Chrome</h3>
+  <ol><li>Open Settings, then Appearance, and turn on <b>Show Home button</b>. Choose the custom address and enter ntab.</li><li>In Settings, open <b>On startup</b>, choose <b>Open a specific page or set of pages</b> and add ntab.</li></ol>
+  <p>Chrome won't open a home page in every new tab. The extension will.</p>
+  <h3>Edge</h3>
+  <ol><li>Open Settings, then <b>Start, home, and new tabs</b>. In some versions, the Home button is under <b>Appearance</b>.</li><li>Under <b>When Edge starts</b>, choose to open specific pages and add ntab.</li><li>Turn on the <b>Home button</b> and enter ntab.</li></ol>
+  <h3>Firefox</h3>
+  <ol><li>Open Settings, then <b>Home</b>.</li><li>Next to <b>Homepage and new windows</b>, choose <b>Custom URLs</b> and enter ntab.</li></ol>
+  <h3>Safari on a Mac</h3>
+  <ol><li>Open Safari's settings, then <b>General</b>, and enter ntab as the <b>Homepage</b>.</li><li>Set <b>New windows open with</b> and <b>New tabs open with</b> to <b>Homepage</b>.</li></ol>
+</section>
+<section id="timer">
+  <h2>Timer</h2>
+  <p>Press <kbd>T</kbd>, type a line and press <kbd>Enter</kbd>. The text under the line says what will happen before you do.</p>
+  <table>
+    <tr><th><code>write report</code></th><td>Starts a timer with no limit</td></tr>
+    <tr><th><code>write report 25m</code></th><td>Counts down 25 minutes, then logs it</td></tr>
+    <tr><th><code>write report 25m</code> and <kbd>Shift</kbd> <kbd>Enter</kbd></th><td>Logs 25 minutes you've already done</td></tr>
+    <tr><th><code>call 1h at 2pm</code></th><td>Logs it if 2pm has passed, plans it if not</td></tr>
+    <tr><th><code>gym 45m later</code></th><td>Plans it without a fixed time</td></tr>
+  </table>
+  <p>The grey text is a suggestion from what you've typed before. <kbd>Tab</kbd> takes it and <kbd>↓</kbd> shows another. Click any entry to edit it.</p>
+  <p>The time left shows in the browser tab. When a countdown ends you hear a short sound, as long as an ntab tab is open.</p>
+</section>
+<section id="search">
+  <h2>Search bar</h2>
+  <table>
+    <tr><th><code>anything</code></th><td>Searches with the engine you chose</td></tr>
+    <tr><th><code>github.com</code></th><td>Opens the address</td></tr>
+    <tr><th><code>@youtube lofi</code></th><td>Searches one site. Type <code>@</code> to see them all.</td></tr>
+    <tr><th><code>@note buy milk</code></th><td>Adds a line to your notes</td></tr>
+    <tr><th><code>@timer call 30m</code></th><td>Works like the timer line</td></tr>
+    <tr><th><kbd>Ctrl</kbd> <kbd>Enter</kbd></th><td>Opens the result in a new tab</td></tr>
+  </table>
+  <h3>Add your own site</h3>
+  <p>Open the engine list and choose <b>Add your own</b>. Search for something on that site, copy the address, and put <code>%s</code> where your words were. For example <code>https://www.amazon.in/s?k=%s</code>.</p>
+</section>
+<section id="notes">
+  <h2>Notes</h2>
+  <table>
+    <tr><th><code># </code></th><td>Title</td></tr>
+    <tr><th><code>- </code></th><td>List</td></tr>
+    <tr><th><code>[] </code></th><td>To-do</td></tr>
+    <tr><th><code>**bold**</code></th><td><b>bold</b></td></tr>
+    <tr><th><code>:fire</code></th><td>Emoji, with the ones you use most recently first</td></tr>
+  </table>
+</section>
+<section id="keys">
+  <h2>Shortcuts</h2>
+  <p>They work when you're not typing in a field. Press <kbd>?</kbd> in ntab to see this list.</p>
+  <table>
+    <tr><th><kbd>S</kbd> or <kbd>/</kbd></th><td>Search</td></tr>
+    <tr><th><kbd>Shift</kbd> <kbd>S</kbd></th><td>Choose the search engine</td></tr>
+    <tr><th><kbd>1</kbd> to <kbd>9</kbd></th><td>Open a site</td></tr>
+    <tr><th><kbd>A</kbd></th><td>Add a site</td></tr>
+    <tr><th><kbd>C</kbd> <kbd>N</kbd> <kbd>T</kbd></th><td>Comic, Notes, Timer</td></tr>
+    <tr><th><kbd>E</kbd></th><td>Settings</td></tr>
+  </table>
+</section>
+<section id="backup">
+  <h2>Backup</h2>
+  <p>Clearing your browser's site data also clears ntab. In Settings, <b>Back up</b> saves everything as one file and <b>Restore</b> brings it back, in this browser or another one.</p>
+  <p>Restore replaces what's there. You have 10 seconds to undo it.</p>
+</section>
+</div>
+</div>

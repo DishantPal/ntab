@@ -1,6 +1,6 @@
 // src -> dist (the site) and, with "extension", src -> dist-extension.
 import { build } from "esbuild";
-import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 
 const extension = process.argv.includes("extension"), SITE = process.env.SITE ?? "https://ntab.fyi"; // tests use a local one
 const out = !extension ? "dist" : process.env.SITE ? "dist-extension-test" : "dist-extension";
@@ -29,8 +29,23 @@ if (extension) {
   await writeFile(`${out}/index.html`, swap(styled, app, `<script>${js}</script>`));
   await writeFile(`${out}/sync.html`, swap(await readFile("src/sync/sync.html", "utf8"), '<script src="site.ts"></script>', `<script>${await text("src/sync/site.ts")}</script>`));
   entries.sw = "src/sw.js";
+  await buildPages();
 }
 const icons = ["favicon.ico", "icon.svg", ...(extension ? ["icon-16.png", "icon-48.png", "icon-128.png"] : ["apple-touch-icon.png"])];
 for (const name of icons) await copyFile(`src/icons/${name}`, `${out}/${name}`);
 await build({ ...options, entryPoints: entries, outdir: out });
 for (const name of ["words.txt", "words-license.txt"]) await copyFile(`src/timer/${name}`, `${out}/${name}`);
+
+// About, Guide and Privacy: one layout, and a first line with "title | description".
+async function buildPages() {
+  const from = "src/pages/", layout = await readFile(from + "layout.html", "utf8");
+  const [style, demo] = await Promise.all([build({ ...options, entryPoints: [from + "pages.css"], external: ["*.woff2"], write: false, outdir: out }), text(from + "about.ts")]);
+  for (const name of ["about", "guide", "privacy"]) {
+    const [, title, description, body] = (await readFile(`${from}${name}.html`, "utf8")).match(/^<!-- (.+?) \| (.+?) -->\n([^]*)$/);
+    const parts = { name, title, description, css: style.outputFiles[0].text.trim(), body: name === "about" ? `${body}<script>${demo}</script>` : body };
+    const page = layout.replace(/\{\{(\w+)\}\}/g, (_, part) => parts[part]);
+    await writeFile(`${out}/${name}.html`, swap(page, `<a href="${name}">`, `<a href="${name}" aria-current="page">`));
+  }
+  for (const folder of ["fonts", "shots"]) for (const name of await readdir(from + folder)) await copyFile(`${from}${folder}/${name}`, `${out}/${name === "LICENSE.txt" ? "fonts-license.txt" : name}`);
+  for (const name of ["robots.txt", "sitemap.xml"]) await copyFile(from + name, `${out}/${name}`);
+}
