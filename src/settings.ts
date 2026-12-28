@@ -13,7 +13,7 @@ const clock = $<HTMLInputElement>("#clock-on"), file = $<HTMLInputElement>("#bac
 export function openSettings(first = false) {
   $("#title").textContent = first ? "Welcome" : "Settings";
   $("#ready").textContent = first ? "Start" : "Done";
-  $("#looks").hidden = $("#download").hidden = first;
+  $("#looks").hidden = $("#clock-row").hidden = $("#download").hidden = first;
   user.value = get("name") ?? "";
   start.value = startSpot();
   clock.checked = get("clock") === "on";
