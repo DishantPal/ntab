@@ -216,5 +216,7 @@ small { display: block; margin-bottom: 14px; font-size: 13px; color: var(--dim);
 .row { display: flex; gap: 8px; margin-top: 8px; }
 .row button { flex: 1; font-weight: 500; }
 .row .main { background: var(--fg); color: var(--raised); }
+/* Laptops: with the clock on, the tabs still fit. */
+@media (max-height: 820px) { body:has(#clock:not([hidden])) { gap: 20px; padding-block: 12px; } #clock { margin-bottom: -12px; } #clock b { font-size: 44px; } }
 @media (max-width: 640px) { body { gap: 24px; } #greeting { font-size: 26px; } .link { width: 108px; } #q { font-size: 16px; } #gear { position: static; } }
 @media (prefers-reduced-motion: reduce) { *, ::picker(select) { transform: none !important; } }

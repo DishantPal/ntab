@@ -70,6 +70,7 @@ test("clock: six choices, and the Timer follows 24 hours", async ({ home: page }
   await page.click("#settings >> text=Done");
   await expect(page.locator("#clock b")).toHaveText("17:17");
   await expect(page.locator("#clock span")).toHaveText("Mon, 28 Dec");
+  expect(await page.evaluate(() => document.documentElement.scrollHeight), "no scrolling on a laptop").toBeLessThanOrEqual(760);
   await expect(page.locator(".entry time")).toHaveText("17:07");
   await page.clock.runFor(60_000);
   await expect(page.locator("#clock b")).toHaveText("17:18");
