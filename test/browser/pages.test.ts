@@ -42,6 +42,7 @@ test("only the first visit is told what ntab is", async ({ page, context }) => {
   await offlineWeb(context);
   await page.goto("/");
   await expect(page.locator("#intro")).toBeVisible();
+  await expect(page.locator("#user")).toBeFocused();
   await page.click("#ready");
   await page.click("#gear");
   await expect(page.locator("#intro")).toBeHidden();
