@@ -24,7 +24,7 @@ Every push to `main` goes live through Cloudflare. Other branches get a preview 
 - `build.mjs` turns `src` into `dist`, the only public folder, and `dist-extension`
 
 To try the extension: `chrome://extensions`, Developer mode, Load unpacked, pick `dist-extension`.
-When it gets its Chrome Web Store id, add that to `EXTENSIONS` in `src/sync/shared.ts`.
+The `key` in the manifest gives it the same id as in the Chrome Web Store. Only ids in `EXTENSIONS` in `src/sync/shared.ts` can sync.
 
 Word suggestions use [SCOWL](src/timer/words-license.txt).
 

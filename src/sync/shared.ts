@@ -2,8 +2,8 @@
 import { changes, get, getJson, KEYS, write, type Kept } from "../storage.ts";
 import { clean, merge } from "../timer/store.ts";
 
-// The extension that may ask the site for its data.
-export const EXTENSIONS = ["chrome-extension://mfcnfmkiccbjcnocmcmcmlljebmgodjl"];
+// The extensions that may ask the site for its data: the one in the Chrome Web Store, and the copy from before it had that id.
+export const EXTENSIONS = ["chrome-extension://jdjgnifdifnnemjelgcafoddpmldhkeg", "chrome-extension://mfcnfmkiccbjcnocmcmcmlljebmgodjl"];
 
 // "engine" stays separate: the extension starts with the browser's own search engine.
 const SHARED = KEYS.filter((key) => key !== "engine" && key !== "timer");
