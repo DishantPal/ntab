@@ -11,7 +11,8 @@ self.addEventListener("activate", (event) => event.waitUntil(clients.claim()));
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (FILES.some((name) => request.url === registration.scope + name)) event.respondWith(page(event, request.url));
-  else if (request.mode === "navigate") event.respondWith(page(event, "./"));
+  // Only ntab itself: About, Guide and Privacy come from the network.
+  else if (request.mode === "navigate" && request.url.split(/[?#]/)[0] === registration.scope) event.respondWith(page(event, "./"));
   // Only the big background and the comic. Site icons are left to the browser's own cache.
   else if (/^https:\/\/(imgs\.xkcd\.com\/|images\.unsplash\.com\/.*w=1920)/.test(request.url)) event.respondWith(image(event));
 });

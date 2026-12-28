@@ -14,6 +14,7 @@ const clock = $<HTMLSelectElement>("#clock-choice"), file = $<HTMLInputElement>(
 export function openSettings(first = false) {
   $("#title").textContent = first ? "Welcome" : "Settings";
   $("#ready").textContent = first ? "Start" : "Done";
+  $("#intro").hidden = !first;
   $("#looks").hidden = $("#clock-row").hidden = $("#download").hidden = first;
   user.value = get("name") ?? "";
   start.value = startSpot();

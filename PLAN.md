@@ -22,7 +22,9 @@ A personal new tab / home page: fast, small, works offline, keeps everything in 
 2. **Sync** with ntab.fyi in the same browser, both ways. Newer copy wins, timer entries are joined. The search engine choice stays separate
 3. `Ctrl+Enter` searches in a new tab
 
-Next: Firefox (check that sync works there), store text, screenshots and privacy page, "make this your home page" help, launch.
+4. **Pages**: `/about`, `/guide`, `/privacy`, and a preview for shared links
+
+Next: Firefox (check that sync works there), store text and screenshots, launch on r/startpages.
 
 ## Left out on purpose
 
