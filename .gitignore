@@ -1,8 +1,10 @@
 node_modules/
 dist/
 dist-extension*/
+dist-firefox*/
 *.zip
 chrome-store/
+firefox-store/
 .wrangler/
 test-results/
 playwright-report/

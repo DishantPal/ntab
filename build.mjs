@@ -1,9 +1,9 @@
-// src -> dist (the site) and, with "extension", src -> dist-extension.
+// src -> dist (the site), with "extension" src -> dist-extension (Chrome), with "firefox" src -> dist-firefox.
 import { build } from "esbuild";
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 
-const extension = process.argv.includes("extension"), SITE = process.env.SITE ?? "https://ntab.fyi"; // tests use a local one
-const out = !extension ? "dist" : process.env.SITE ? "dist-extension-test" : "dist-extension";
+const firefox = process.argv.includes("firefox"), extension = firefox || process.argv.includes("extension"), SITE = process.env.SITE ?? "https://ntab.fyi"; // tests use a local one
+const out = !extension ? "dist" : (firefox ? "dist-firefox" : "dist-extension") + (process.env.SITE ? "-test" : "");
 await rm(out, { recursive: true, force: true });
 await mkdir(out);
 
@@ -21,6 +21,12 @@ if (extension) {
   // Extensions may not run code that is written inside the page.
   const manifest = JSON.parse(await readFile("src/extension/manifest.json", "utf8"));
   manifest.host_permissions = [`${SITE}/*`];
+  if (firefox) {
+    delete manifest.key;
+    Object.assign(manifest, JSON.parse(await readFile("src/extension/firefox.json", "utf8")));
+    manifest.content_scripts = [{ matches: [`${SITE}/sync`], js: ["sync.js"], all_frames: true }];
+    entries.sync = "src/sync/firefox.ts";
+  }
   await writeFile(`${out}/index.html`, swap(styled, app, '<script src="app.js"></script>'));
   await writeFile(`${out}/app.js`, js);
   await writeFile(`${out}/manifest.json`, JSON.stringify(manifest, null, 2));
