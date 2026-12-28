@@ -1,8 +1,12 @@
 import { parseUrl } from "./address.ts";
+import { inExtension } from "./platform.ts";
 import { getJson, isPair, type Pair } from "./storage.ts";
 
+/** The browser's own search engine. Only an extension can ask for it. */
+export const BROWSER: Pair = ["Browser default", "browser:%s"];
 // %s is where the words go.
 export const ENGINES: Pair[] = [
+  ...(inExtension ? [BROWSER] : []),
   ["Google", "https://www.google.com/search?q=%s"],
   ["DuckDuckGo", "https://duckduckgo.com/?q=%s"],
   ["Claude", "https://claude.ai/new?q=%s"],

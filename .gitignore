@@ -1,5 +1,7 @@
 node_modules/
 dist/
+dist-extension*/
+*.zip
 .wrangler/
 test-results/
 playwright-report/

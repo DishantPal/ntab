@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const TYPES = { html: "text/html", js: "text/javascript", txt: "text/plain" };
 createServer(async (request, response) => {
-  const url = new URL(request.url, "http://x"), name = url.pathname === "/" ? "index.html" : url.pathname.slice(1);
+  const url = new URL(request.url, "http://x"), name = url.pathname === "/" ? "index.html" : url.pathname === "/sync" ? "sync.html" : url.pathname.slice(1);
   if (name === "comic") {
     const seed = Number(url.searchParams.get("seed"));
     response.setHeader("Content-Type", "application/json");

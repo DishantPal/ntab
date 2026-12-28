@@ -1,6 +1,6 @@
 // Opens the page, the notes editor and the timer from this computer every time, then refreshes the copies in the background.
 const PAGE = "page", IMAGES = "images", KEEP = 6;
-const FILES = ["notes.js", "timer.js", "words.txt"];
+const FILES = ["notes.js", "timer.js", "words.txt", "sync"];
 
 self.addEventListener("install", (event) => {
   self.skipWaiting();
@@ -10,8 +10,8 @@ self.addEventListener("activate", (event) => event.waitUntil(clients.claim()));
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.mode === "navigate") event.respondWith(page(event, "./"));
-  else if (FILES.some((name) => request.url === registration.scope + name)) event.respondWith(page(event, request.url));
+  if (FILES.some((name) => request.url === registration.scope + name)) event.respondWith(page(event, request.url));
+  else if (request.mode === "navigate") event.respondWith(page(event, "./"));
   // Only the big background and the comic. Site icons are left to the browser's own cache.
   else if (/^https:\/\/(imgs\.xkcd\.com\/|images\.unsplash\.com\/.*w=1920)/.test(request.url)) event.respondWith(image(event));
 });

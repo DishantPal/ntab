@@ -1,6 +1,6 @@
 // What the search bar offers for a text. The first row is what Enter does.
 import { hostOf, typedAddress } from "./address.ts";
-import { searchUrl } from "./engines.ts";
+import { BROWSER, searchUrl } from "./engines.ts";
 import type { Pair } from "./storage.ts";
 import { describe, parse, type Parsed } from "./timer/parse.ts";
 
@@ -37,7 +37,7 @@ export function suggest(raw: string, { engine, targets, sites, opened, now }: Kn
     }
   }
   const address = typedAddress(text);
-  const first: Row = address ? { kind: "go", text: "Open", detail: text, url: address, typed: true } : { kind: "go", text: "Search " + engine[0], detail: text, url: searchUrl(engine[1], text) };
+  const first: Row = address ? { kind: "go", text: "Open", detail: text, url: address, typed: true } : { kind: "go", text: engine === BROWSER ? "Search" : "Search " + engine[0], detail: text, url: searchUrl(engine[1], text) };
   const low = text.toLowerCase();
   const starts = (name: string) => name.toLowerCase().split(/[\s./-]+/).some((part) => part.startsWith(low)) || name.toLowerCase().startsWith(low);
   const tiles = sites.filter(([title, url]) => starts(title) || starts(hostOf(url)));

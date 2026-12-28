@@ -168,7 +168,7 @@ export function mountTimer({ element, store, toast }: { element: HTMLElement; st
     const { log, plan } = store.state, today = new Date().setHours(0, 0, 0, 0);
     const day = (time: number) => new Date(time).setHours(0, 0, 0, 0);
     // A plan left from another day has lost its time.
-    const plans = plan.map((entry) => (entry.at && entry.at < today ? { ...entry, at: null } : entry)).sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity) || 0);
+    const plans = plan.map((entry) => (entry.at && entry.at < today ? { ...entry, at: null } : entry)).sort((a, b) => (a.at ?? Infinity) - (b.at ?? Infinity) || (a.id < b.id ? -1 : 1));
     const days = Map.groupBy(log.filter(({ at }) => at > today - (SHOWN_DAYS - 1) * DAY).sort((a, b) => b.at - a.at), ({ at }) => day(at));
     const scroll = list.scrollTop;
     list.replaceChildren(

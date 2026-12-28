@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "ntab",
+  "version": "1.0.0",
+  "description": "A fast new tab page: tiles, search, a comic, notes and a timer. No account, no tracking.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAstitAuktXyV6AZXIPanVn+QIemISjyET4hOth2AHhK50h3TDG8JgCMr9avbQN8vhOsnGmbGxQhwsJzZUYDXw0KuluHIHLJOrH7ITiGwYYlLcgvhltNYT3SzIU5NwWMb5sX+zczW5xH0pGMgu6OA9jrlxRFMiw2vEGeLurue+PPaEzEt8IfAOklPT+fSblGFdUmbIhPpqDA9Z4BerJeAmT7HdeTtCWh7bdavtn9LoPkx9QHHkzL9Ai1ahv27wAsqUxx/TfKA+gxdQLtzd35OIHR7za7EdFsgAhBAClvXeGNLWcJSIfeormu1625EYAZW6FgiIaBx3DDLO+L0LTRwX1QIDAQAB",
+  "icons": {
+    "16": "icon-16.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  },
+  "permissions": [
+    "search"
+  ],
+  "host_permissions": [
+    "https://ntab.fyi/*"
+  ]
+}

@@ -2,7 +2,7 @@
 
 A personal new tab / home page: fast, small, works offline, keeps everything in the browser. No accounts, no tracking.
 
-## Sprint 1: the website (built, on branch `sprint-1`)
+## Sprint 1: the website (live)
 
 1. **Structure**: TypeScript in small files, no framework, esbuild joins them into one page. Unit and browser tests.
 2. **Timer tab** (`T`): one line with grey suggestions.
@@ -16,12 +16,13 @@ A personal new tab / home page: fast, small, works offline, keeps everything in 
 5. **Backup and restore** as one file
 6. **Clock**: off, 12 or 24 hours, with or without the date, or only the date. The Timer follows the 24-hour choice
 
-## Sprint 2: extensions
+## Sprint 2: the extension
 
-- Chrome and Firefox extension from the same source: ntab on every new tab, the browser's own search engine
-- Extensions block code inside the HTML, so their build writes `app.js` as its own file
-- Site and extension keep separate data; backup and restore moves it
-- "Make this your home page" help, then launch
+1. **Chrome extension** from the same source: ntab on every new tab, with the browser's own search engine first
+2. **Sync** with ntab.fyi in the same browser, both ways. Newer copy wins, timer entries are joined. The search engine choice stays separate
+3. `Ctrl+Enter` searches in a new tab
+
+Next: Firefox (check that sync works there), store text, screenshots and privacy page, "make this your home page" help, launch.
 
 ## Left out on purpose
 

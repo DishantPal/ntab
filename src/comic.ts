@@ -1,4 +1,5 @@
 import { $, make } from "./dom.ts";
+import { site } from "./platform.ts";
 import { getJson, set } from "./storage.ts";
 
 interface Comic { seed?: number; num: number | string; title: string; img: string; alt: string }
@@ -13,7 +14,7 @@ export async function showComic(panel: HTMLElement, stillShown: () => boolean, s
   let comic = getJson("comic") as Comic | null;
   if (comic?.seed !== seed) {
     try {
-      const response = await fetch("comic?seed=" + seed);
+      const response = await fetch(site + "comic?seed=" + seed);
       comic = { seed, ...(await response.json()) } as Comic;
       if (seed === today) set("comic", JSON.stringify(comic));
     } catch {

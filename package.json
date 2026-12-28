@@ -7,7 +7,9 @@
     "deploy": "wrangler deploy",
     "check": "tsc",
     "test": "node --test test/unit/*.test.ts",
-    "test:browser": "npm run build && playwright test"
+    "test:browser": "npm run build && playwright test --project=site",
+    "build:extension": "node build.mjs extension",
+    "test:extension": "npm run build && SITE=http://127.0.0.1:8130 npm run build:extension && playwright test --project=extension"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
