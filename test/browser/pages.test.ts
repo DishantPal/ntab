@@ -38,6 +38,66 @@ test("the line on the About page answers like ntab", async ({ page }) => {
   await expect(page.locator("#line")).toHaveValue("call 1h at 9am");
 });
 
+test("the About page works like ntab and saves nothing of it", async ({ page, context }) => {
+  await offlineWeb(context);
+  await page.goto("/about");
+  await page.keyboard.press("s");
+  await expect(page.locator("#q")).toBeFocused();
+  await page.keyboard.type("@timer read later");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".entry")).toContainText("read");
+  await page.keyboard.press("t");
+  await expect(page.locator("#line")).toBeFocused();
+  await page.fill("#line", "write report 25m");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveTitle(/^2[45]:\d\d write report$/);
+  await page.click("#run button");
+  await expect(page).toHaveTitle(/ntab/);
+  await expect(page.locator(".entry")).toHaveCount(2);
+
+  await page.fill("#q", "@note buy milk");
+  await page.press("#q", "Enter");
+  await expect(page.locator("#note")).toContainText("buy milk");
+  await page.keyboard.press("n");
+  await expect(page.locator("#note [contenteditable=true]")).toBeFocused();
+  await page.keyboard.type(" and bread");
+  await expect(page.locator("#note")).toContainText("buy milk and bread");
+
+  await page.click("text=Dunes");
+  await expect(page.locator("#credit")).toContainText("Jeremy Bishop");
+  await expect(page.locator(".sky img")).toHaveAttribute("src", /unsplash/);
+  expect(await page.evaluate(() => ["note", "notes", "timer", "theme"].filter((key) => key in localStorage))).toEqual([]);
+});
+
+test("a search on the About page opens beside it", async ({ page, context }) => {
+  await offlineWeb(context);
+  await page.goto("/about");
+  await page.fill("#q", "@youtube lofi");
+  const [opened] = await Promise.all([context.waitForEvent("page"), page.press("#q", "Enter")]);
+  expect(opened.url()).toContain("youtube.com/results?search_query=lofi");
+  await expect(page).toHaveURL(/about/);
+});
+
+test("the Guide explains a pressed key and shows one browser's steps", async ({ page }) => {
+  await page.goto("/guide");
+  await page.keyboard.press("t");
+  await expect(page.locator("#does")).toContainText("timer");
+  await page.click("#board [data-key=a]");
+  await expect(page.locator("#does")).toContainText("Add a site");
+  await expect(page.locator("[data-browser]:visible")).toHaveCount(1);
+  await page.click(".switch >> text=Firefox");
+  await expect(page.locator("[data-browser=Firefox]")).toBeVisible();
+});
+
+test("the Privacy page counts what is stored and never shows it", async ({ page }) => {
+  await page.goto("/privacy");
+  await expect(page.locator(".holds")).toContainText("Nothing of yours");
+  await page.evaluate(() => { localStorage.name = "Dishant"; localStorage.note = "<p>secret</p>"; localStorage.sites = '[["a","https://a.co"]]'; });
+  await page.reload();
+  await expect(page.locator(".holds")).toContainText("1 site");
+  await expect(page.locator(".holds")).not.toContainText(/Dishant|secret/);
+});
+
 test("only the first visit is told what ntab is", async ({ page, context }) => {
   await offlineWeb(context);
   await page.goto("/");

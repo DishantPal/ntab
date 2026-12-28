@@ -1,21 +1,36 @@
 <!-- How to use ntab: home page setup, timer and shortcuts | Set ntab as your home page in Chrome, Edge, Firefox or Safari, and learn the timer line, @ searches and keyboard shortcuts. -->
-<div class="doc">
+<div class="top">
 <h1>Guide</h1>
 <p class="lead">You can use ntab without reading any of this. These are the parts you might not find by yourself.</p>
-<nav class="toc" aria-label="On this page"><a href="guide#home-page">Home page</a><a href="guide#timer">Timer</a><a href="guide#search">Search bar</a><a href="guide#notes">Notes</a><a href="guide#keys">Shortcuts</a><a href="guide#backup">Backup</a></nav>
+<div class="glass board" hidden>
+  <div id="board" role="group" aria-label="Keys that do something in ntab"></div>
+  <p id="does" role="status">Press a key, or pick one that's lit.</p>
+</div>
+</div>
+<div class="sheet"><div class="doc">
+<nav class="toc" aria-label="On this page"><a href="guide#home-page">Home page</a><a href="guide#timer">Timer</a><a href="guide#search">Search bar</a><a href="guide#notes">Notes</a><a href="guide#sites">Your sites</a><a href="guide#look">Look</a><a href="guide#keys">Shortcuts</a><a href="guide#backup">Backup</a></nav>
 <div>
 <section id="home-page">
   <h2>Make it your home page</h2>
   <p>Use the address <code>https://ntab.fyi</code>. Menu names can differ a little between versions.</p>
+  <div class="switch" role="group" aria-label="Your browser" hidden></div>
+  <div data-browser="Chrome">
   <h3>Chrome</h3>
   <ol><li>Open Settings, then Appearance, and turn on <b>Show Home button</b>. Choose the custom address and enter ntab.</li><li>In Settings, open <b>On startup</b>, choose <b>Open a specific page or set of pages</b> and add ntab.</li></ol>
   <p>Chrome won't open a home page in every new tab. The extension will.</p>
+  </div>
+  <div data-browser="Edge">
   <h3>Edge</h3>
   <ol><li>Open Settings, then <b>Start, home, and new tabs</b>. In some versions, the Home button is under <b>Appearance</b>.</li><li>Under <b>When Edge starts</b>, choose to open specific pages and add ntab.</li><li>Turn on the <b>Home button</b> and enter ntab.</li></ol>
+  </div>
+  <div data-browser="Firefox">
   <h3>Firefox</h3>
   <ol><li>Open Settings, then <b>Home</b>.</li><li>Next to <b>Homepage and new windows</b>, choose <b>Custom URLs</b> and enter ntab.</li></ol>
+  </div>
+  <div data-browser="Safari">
   <h3>Safari on a Mac</h3>
   <ol><li>Open Safari's settings, then <b>General</b>, and enter ntab as the <b>Homepage</b>.</li><li>Set <b>New windows open with</b> and <b>New tabs open with</b> to <b>Homepage</b>.</li></ol>
+  </div>
 </section>
 <section id="timer">
   <h2>Timer</h2>
@@ -53,6 +68,16 @@
     <tr><th><code>:fire</code></th><td>Emoji, with the ones you use most recently first</td></tr>
   </table>
 </section>
+<section id="sites">
+  <h2>Your sites</h2>
+  <p>Press <kbd>A</kbd> or choose <b>Add site</b>. To rename, move or delete a site, point at it and click the three dots.</p>
+  <p>The first nine open with <kbd>1</kbd> to <kbd>9</kbd>.</p>
+</section>
+<section id="look">
+  <h2>Look</h2>
+  <p>Press <kbd>E</kbd> for Settings. You can pick a background, use your own photo, or have none. Without a photo, ntab follows your computer's light or dark mode.</p>
+  <p>You can also turn on a clock with or without the date, and choose whether a new tab shows the comic, your notes, the timer or nothing.</p>
+</section>
 <section id="keys">
   <h2>Shortcuts</h2>
   <p>They work when you're not typing in a field. Press <kbd>?</kbd> in ntab to see this list.</p>
@@ -63,6 +88,8 @@
     <tr><th><kbd>A</kbd></th><td>Add a site</td></tr>
     <tr><th><kbd>C</kbd> <kbd>N</kbd> <kbd>T</kbd></th><td>Comic, Notes, Timer</td></tr>
     <tr><th><kbd>E</kbd></th><td>Settings</td></tr>
+    <tr><th><kbd>?</kbd></th><td>The list of shortcuts</td></tr>
+    <tr><th><kbd>Esc</kbd></th><td>Close, or leave the note</td></tr>
   </table>
 </section>
 <section id="backup">
@@ -70,5 +97,6 @@
   <p>Clearing your browser's site data also clears ntab. In Settings, <b>Back up</b> saves everything as one file and <b>Restore</b> brings it back, in this browser or another one.</p>
   <p>Restore replaces what's there. You have 10 seconds to undo it.</p>
 </section>
+</div>
 </div>
 </div>

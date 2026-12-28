@@ -1,7 +1,14 @@
 <!-- ntab privacy: what it stores and who it talks to | ntab keeps your tiles, notes and timer log in your browser. There is no account, no tracking and no ads. -->
-<div class="doc">
+<div class="top">
 <h1>Privacy</h1>
 <p class="lead">What you put in ntab stays in your browser. We have no account system and no database, so we can't see your notes, your sites or your timer log.</p>
+<div class="glass holds" hidden>
+  <h2>In this browser right now</h2>
+  <dl></dl>
+  <p class="quiet">This page read that from your browser's storage. It hasn't been sent anywhere.</p>
+</div>
+</div>
+<div class="sheet"><div class="doc">
 <nav class="toc" aria-label="On this page"><a href="privacy#stored">What is stored</a><a href="privacy#requests">Who it talks to</a><a href="privacy#extension">The extension</a><a href="privacy#delete">Deleting it</a><a href="privacy#contact">Questions</a></nav>
 <div>
 <section id="stored">
@@ -15,8 +22,8 @@
   <p>Like any web page, ntab loads things from the internet. Each of these services can see your IP address and which browser you use.</p>
   <table>
     <tr><th>ntab.fyi</th><td>The page itself and the choice of comic. It's hosted by Cloudflare, which gives us visit counts. We have no tracking script and set no cookies.</td></tr>
-    <tr><th>imgs.xkcd.com</th><td>The comic's picture</td></tr>
-    <tr><th>images.unsplash.com</th><td>The background photo, unless you choose None or your own</td></tr>
+    <tr><th>imgs.<wbr>xkcd.com</th><td>The comic's picture</td></tr>
+    <tr><th>images.<wbr>unsplash.com</th><td>The background photo, unless you choose None or your own. The About page loads one only if you pick another sky.</td></tr>
     <tr><th>The sites in your tiles</th><td>Their icons, loaded from each site directly. No icon service sees your list.</td></tr>
     <tr><th>The search engine or site you pick</th><td>What you search for, when you press Enter. Nothing is sent while you type.</td></tr>
   </table>
@@ -37,5 +44,6 @@
   <p>Ask on <a href="https://github.com/DishantPal/ntab/issues">GitHub</a>, where you can also read all of ntab's code. If this page changes, the old versions stay visible there.</p>
   <p>Last changed on 28 December 2026.</p>
 </section>
+</div>
 </div>
 </div>

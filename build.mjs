@@ -39,13 +39,13 @@ for (const name of ["words.txt", "words-license.txt"]) await copyFile(`src/timer
 // About, Guide and Privacy: one layout, and a first line with "title | description".
 async function buildPages() {
   const from = "src/pages/", layout = await readFile(from + "layout.html", "utf8");
-  const [style, demo] = await Promise.all([build({ ...options, entryPoints: [from + "pages.css"], external: ["*.woff2"], write: false, outdir: out }), text(from + "about.ts")]);
+  const css = await text(from + "pages.css");
   for (const name of ["about", "guide", "privacy"]) {
     const [, title, description, body] = (await readFile(`${from}${name}.html`, "utf8")).match(/^<!-- (.+?) \| (.+?) -->\n([^]*)$/);
-    const parts = { name, title, description, css: style.outputFiles[0].text.trim(), body: name === "about" ? `${body}<script>${demo}</script>` : body };
+    const parts = { name, title, description, css, body, script: await text(`${from}${name}.ts`) };
     const page = layout.replace(/\{\{(\w+)\}\}/g, (_, part) => parts[part]);
     await writeFile(`${out}/${name}.html`, swap(page, `<a href="${name}">`, `<a href="${name}" aria-current="page">`));
   }
-  for (const folder of ["fonts", "shots"]) for (const name of await readdir(from + folder)) await copyFile(`${from}${folder}/${name}`, `${out}/${name === "LICENSE.txt" ? "fonts-license.txt" : name}`);
+  for (const name of await readdir(from + "shots")) await copyFile(`${from}shots/${name}`, `${out}/${name}`);
   for (const name of ["robots.txt", "sitemap.xml"]) await copyFile(from + name, `${out}/${name}`);
 }

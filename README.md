@@ -19,7 +19,7 @@ Every push to `main` goes live through Cloudflare. Other branches get a preview 
 - `src/notes/`: the notes editor, loaded only when needed
 - `src/worker.ts` answers `/comic`; `src/sw.js` makes the page work offline
 - `src/sync/`: how the extension and the site swap data. `shared.ts` has the rules
-- `src/pages/`: About, Guide and Privacy. Fonts: Gabarito and Figtree, under the Open Font License
+- `src/pages/`: About, Guide and Privacy, built from ntab's own parts
 - `src/extension/`: the manifest. `src/icons/`: all icons, drawn from `icon.svg`
 - `build.mjs` turns `src` into `dist`, the only public folder, and `dist-extension`
 
@@ -30,4 +30,4 @@ Word suggestions use [SCOWL](src/timer/words-license.txt).
 
 ## Licence
 
-The code is [MIT](LICENSE). The word list, the fonts and the photo in `src/pages/shots` keep their own licences. Comics are by [xkcd](https://xkcd.com/license.html), for non-commercial use only.
+The code is [MIT](LICENSE). The word list and the photos in `src/pages/shots` keep their own licences. Comics are by [xkcd](https://xkcd.com/license.html), for non-commercial use only.
