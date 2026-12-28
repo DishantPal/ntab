@@ -69,7 +69,10 @@ button.link:active { transform: none; }
 .photo nav { text-shadow: 0 1px 6px #000a; }
 .photo .link b { text-shadow: none; }
 
-#clock { margin-bottom: -28px; font-size: 56px; line-height: 1.1; font-weight: 300; font-variant-numeric: tabular-nums; }
+#clock { margin-bottom: -20px; text-align: center; }
+#clock :is(b, span) { display: block; }
+#clock b { font-size: 56px; line-height: 1.1; font-weight: 300; font-variant-numeric: tabular-nums; }
+#clock span { font-size: 18px; }
 .photo #clock { text-shadow: 0 1px 6px #000a; }
 
 /* The list under the search bar */
@@ -186,8 +189,8 @@ h2 { margin: 0 0 18px; font-size: 20px; font-weight: 600; }
 #zoom p:empty { display: none; }
 label { display: block; margin-bottom: 16px; font-size: 14px; font-weight: 500; color: var(--dim); }
 label input, label select { width: 100%; margin-top: 6px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 12px; background-color: var(--hover); color: var(--fg); font-size: 16px; font-weight: 400; }
-.check { display: flex; align-items: center; gap: 10px; color: var(--fg); }
-.check input { width: 18px; height: 18px; margin: 0; accent-color: var(--fg); }
+.inline { display: flex; align-items: center; gap: 16px; }
+.inline select { flex: 1; margin: 0; }
 #own { margin: 0; padding: 0; list-style: none; }
 #own li { display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line); }
 #own small { flex: 1; margin: 0; }

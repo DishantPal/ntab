@@ -1,5 +1,7 @@
 // Reads one line: a task, how long, and optionally when.
 // "write report 25m" · "30m client call" · "call 1h at 2pm" · "gym 45m later"
+import { get } from "../storage.ts";
+
 export const MINUTE = 6e4;
 
 export interface Parsed {
@@ -37,16 +39,20 @@ export function minutes(text: string) {
   return Math.round(hours ? Number(hours[1]) * 60 + Number(hours[2] ?? 0) : parseInt(text));
 }
 export const length = (min: number) => (min < 1 ? "<1m" : min < 60 ? `${min}m` : `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ""}`);
+// The Timer writes times the way the clock setting does.
+const is24 = () => get("clock")?.startsWith("24") ?? false;
 export function clock(time: number) {
   const date = new Date(time), hour = date.getHours();
+  if (is24()) return `${String(hour).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
   return `${hour % 12 || 12}:${String(date.getMinutes()).padStart(2, "0")}${hour < 12 ? "am" : "pm"}`;
 }
 
-// Always the same day. Without am or pm, the hour nearest to now (or to the old time).
+// Always the same day. Without am or pm, the hour nearest to now (or to the old time),
+// except "09:05", and with the 24-hour clock "10:15" too, which are exact.
 function readClock(hours: string, mins: string | undefined, half: string | undefined, near: number) {
   const hour = Number(hours), minute = Number(mins ?? 0);
   if (hour > 23 || minute > 59 || (half && (hour < 1 || hour > 12))) return null;
-  const options = half ? [(hour % 12) + (/p/i.test(half) ? 12 : 0)] : hour && hour <= 12 ? [hour % 12, (hour % 12) + 12] : [hour];
+  const options = half ? [(hour % 12) + (/p/i.test(half) ? 12 : 0)] : hour && hour <= 12 && !(mins && hours.length === 2 && (hours[0] === "0" || is24())) ? [hour % 12, (hour % 12) + 12] : [hour];
   return options.map((option) => new Date(near).setHours(option, minute, 0, 0)).sort((a, b) => Math.abs(a - near) - Math.abs(b - near))[0];
 }
 

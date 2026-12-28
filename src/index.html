@@ -6,7 +6,7 @@
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 <body>
-<div id="clock" hidden></div>
+<div id="clock" hidden><b></b><span></span></div>
 <h1 id="greeting"></h1>
 <form id="search" role="search">
   <select class="engine" aria-label="Search with"></select>
@@ -48,7 +48,7 @@
     <p class="error" role="alert"></p>
     <input type="file" id="file" accept="image/*" hidden>
   </div>
-  <label class="check" id="clock-row"><input type="checkbox" id="clock-on"> Show a clock</label>
+  <label class="inline" id="clock-row">Clock <select id="clock-choice"></select></label>
   <p class="error" role="alert"></p>
   <input type="file" id="backup" accept=".json,application/json" hidden>
   <div class="ends"><button id="download" title="Download everything as one file">Back up</button><button id="restore" title="Bring back a backup file">Restore</button><button class="main close" id="ready"></button></div>

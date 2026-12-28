@@ -18,7 +18,7 @@ function refresh(key?: Key | null) {
   if (!key || key === "theme" || key === "photo") showTheme();
   if (!key || key === "name") showGreeting();
   if (!key || key === "clock") showClock();
-  if (!key || key === "timer") store.reload();
+  if (!key || key === "timer" || key === "clock") store.reload();
   if (!key || key === "note") reloadNote();
 }
 

@@ -18,13 +18,29 @@ export function showGreeting() {
   $("#greeting").textContent = greetings[partOfDay(new Date().getHours())][pick].replace("%", () => (name ? ", " + name : ""));
 }
 
+const CLOCKS = ["off", "12", "24", "12d", "24d", "d"]; // hours, and d for the date
+/** The saved choice. "on" is from the first version, a checkbox. */
+export const clockChoice = () => { const saved = get("clock") ?? ""; return saved === "on" ? "12" : CLOCKS.includes(saved) ? saved : "off"; };
+
+export function clockParts(choice: string, now = new Date()) {
+  const part = (options: Intl.DateTimeFormatOptions) => now.toLocaleDateString([], options);
+  return {
+    time: choice.startsWith("12") ? now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit", hour12: true }).toUpperCase()
+      : choice.startsWith("24") ? now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "",
+    date: choice.endsWith("d") ? `${part({ weekday: "short" })}, ${part({ day: "numeric" })} ${part({ month: "short" })}` : "",
+  };
+}
+/** Every choice, written as it would look now. */
+export const clockLabels = () => CLOCKS.map((choice) => ({ choice, label: Object.values(clockParts(choice)).filter(Boolean).join(" · ") || "Off" }));
+
 let ticking = 0;
 export function showClock() {
   clearTimeout(ticking);
-  const on = get("clock") === "on", now = new Date();
-  $("#clock").hidden = !on;
-  if (!on) return;
-  $("#clock").textContent = now.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  const now = new Date(), { time, date } = clockParts(clockChoice(), now);
+  $("#clock").hidden = !time && !date;
+  $("#clock b").textContent = time;
+  $("#clock span").textContent = date;
+  if (!time && !date) return;
   ticking = setTimeout(showClock, 60_000 - (now.getTime() % 60_000));
 }
 

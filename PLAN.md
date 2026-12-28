@@ -14,7 +14,7 @@ A personal new tab / home page: fast, small, works offline, keeps everything in 
 3. **Undo** for 10 seconds instead of "are you sure?"
 4. **Search bar**: your tiles, addresses opened before, `@youtube` and others, `@note`, `@timer`, your own engines
 5. **Backup and restore** as one file
-6. **Clock**, off by default
+6. **Clock**: off, 12 or 24 hours, with or without the date, or only the date. The Timer follows the 24-hour choice
 
 ## Sprint 2: extensions
 

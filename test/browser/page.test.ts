@@ -55,10 +55,27 @@ test("settings: background, own photo, clock", async ({ home: page }) => {
   await page.setInputFiles("#file", { name: "b.jpg", mimeType: "image/jpeg", buffer: Buffer.from("no") });
   await expect(page.locator("#looks .error")).toContainText("could not read");
   await expect(page.locator("#clock")).toBeHidden();
-  await page.check("#clock-on");
-  await page.click("#settings >> text=Done");
+});
+
+test("clock: six choices, and the Timer follows 24 hours", async ({ home: page }) => {
+  await page.clock.install({ time: new Date("2026-12-28T17:17:00+05:30") });
+  await page.evaluate(() => { localStorage.clock = "on"; localStorage.timer = JSON.stringify({ log: [{ id: "a", task: "work", min: 5, at: Date.now() - 6e5 }], plan: [], run: null }); });
   await page.reload();
-  await expect(page.locator("#clock")).toHaveText(/^\d+:\d\d [AP]M$/);
+  await expect(page.locator("#clock")).toHaveText("5:17 PM"); // the first version's checkbox
+  await page.click("#tabs >> text=Timer");
+  await expect(page.locator(".entry time")).toHaveText("5:07pm");
+  await page.click("#gear");
+  await expect(page.locator("#clock-choice option")).toHaveText(["Off", "5:17 PM", "17:17", "5:17 PM · Mon, 28 Dec", "17:17 · Mon, 28 Dec", "Mon, 28 Dec"]);
+  await page.selectOption("#clock-choice", "24d");
+  await page.click("#settings >> text=Done");
+  await expect(page.locator("#clock b")).toHaveText("17:17");
+  await expect(page.locator("#clock span")).toHaveText("Mon, 28 Dec");
+  await expect(page.locator(".entry time")).toHaveText("17:07");
+  await page.clock.runFor(60_000);
+  await expect(page.locator("#clock b")).toHaveText("17:18");
+  await page.click("#gear");
+  await page.selectOption("#clock-choice", "off");
+  await expect(page.locator("#clock")).toBeHidden();
 });
 
 test("greetings change on every load", async ({ home: page }) => {

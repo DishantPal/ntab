@@ -71,3 +71,18 @@ test("words shown under the line", () => {
   assert.equal(describe(parse("call later", { now })), "Plan any time");
   assert.deepEqual([0, 5, 60, 95].map(length), ["<1m", "5m", "1h", "1h 35m"]);
 });
+
+test("24-hour times are exact, so a suggested time is never read as the other half of the day", () => {
+  assert.equal(parse("call 5m at 09:05", { now: at("20:00") }).at, at("09:05"));
+  assert.equal(parse("call 5m at 10:15", { now: at("22:00") }).at, at("22:15"), "12-hour clock: the nearest");
+  globalThis.localStorage = { getItem: () => "24d" } as unknown as Storage;
+  try {
+    for (const time of ["00:30", "09:05", "10:15", "12:30", "23:59"]) {
+      assert.equal(clock(at(time)), time);
+      for (const now of ["00:10", "12:00", "23:00"]) assert.equal(parse(`call 5m at ${time}`, { now: at(now) }).at, at(time), `${time} at ${now}`);
+    }
+    assert.equal(parse("call 5m at 6", { now }).at, at("18:00"), "a bare hour is still the nearest");
+  } finally {
+    delete (globalThis as { localStorage?: Storage }).localStorage;
+  }
+});
