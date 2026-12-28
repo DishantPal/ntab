@@ -19,7 +19,7 @@ Every push to `main` goes live through Cloudflare. Other branches get a preview 
 - `src/notes/`: the notes editor, loaded only when needed
 - `src/worker.ts` answers `/comic`; `src/sw.js` makes the page work offline
 - `src/sync/`: how the extension and the site swap data. `shared.ts` has the rules
-- `src/extension/`: manifest and icons
+- `src/extension/`: the manifest. `src/icons/`: all icons, drawn from `icon.svg`
 - `build.mjs` turns `src` into `dist`, the only public folder, and `dist-extension`
 
 To try the extension: `chrome://extensions`, Developer mode, Load unpacked, pick `dist-extension`.

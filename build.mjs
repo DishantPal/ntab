@@ -24,12 +24,13 @@ if (extension) {
   await writeFile(`${out}/index.html`, swap(styled, app, '<script src="app.js"></script>'));
   await writeFile(`${out}/app.js`, js);
   await writeFile(`${out}/manifest.json`, JSON.stringify(manifest, null, 2));
-  for (const size of [16, 48, 128]) await copyFile(`src/extension/icon-${size}.png`, `${out}/icon-${size}.png`);
 } else {
   // The site carries its code in the page, so it paints without waiting for anything else.
   await writeFile(`${out}/index.html`, swap(styled, app, `<script>${js}</script>`));
   await writeFile(`${out}/sync.html`, swap(await readFile("src/sync/sync.html", "utf8"), '<script src="site.ts"></script>', `<script>${await text("src/sync/site.ts")}</script>`));
   entries.sw = "src/sw.js";
 }
+const icons = ["favicon.ico", "icon.svg", ...(extension ? ["icon-16.png", "icon-48.png", "icon-128.png"] : ["apple-touch-icon.png"])];
+for (const name of icons) await copyFile(`src/icons/${name}`, `${out}/${name}`);
 await build({ ...options, entryPoints: entries, outdir: out });
 for (const name of ["words.txt", "words-license.txt"]) await copyFile(`src/timer/${name}`, `${out}/${name}`);

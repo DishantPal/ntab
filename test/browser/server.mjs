@@ -2,7 +2,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 
-const TYPES = { html: "text/html", js: "text/javascript", txt: "text/plain" };
+const TYPES = { html: "text/html", js: "text/javascript", txt: "text/plain", svg: "image/svg+xml", png: "image/png", ico: "image/x-icon" };
 createServer(async (request, response) => {
   const url = new URL(request.url, "http://x"), name = url.pathname === "/" ? "index.html" : url.pathname === "/sync" ? "sync.html" : url.pathname.slice(1);
   if (name === "comic") {

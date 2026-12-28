@@ -79,6 +79,10 @@ test("clock: six choices, and the Timer follows 24 hours", async ({ home: page }
   await expect(page.locator("#clock")).toBeHidden();
 });
 
+test("every icon the page names is there", async ({ home: page }) => {
+  for (const url of await page.locator("link[rel*=icon]").evaluateAll((links) => links.map((link) => (link as HTMLLinkElement).href))) expect((await page.request.get(url)).status(), url).toBe(200);
+});
+
 test("greetings change on every load", async ({ home: page }) => {
   let last = "";
   for (let i = 0; i < 8; i++) {
