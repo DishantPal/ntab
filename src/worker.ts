@@ -1,20 +1,20 @@
 // GET /comic?seed=123 -> one xkcd comic. The same seed gives the same comic, so answers can be cached.
 // Needed because xkcd.com does not let other sites' pages read its JSON.
-const read = async (url, ttl) => {
-  const response = await fetch(url, { cf: { cacheTtl: ttl, cacheEverything: true } });
+const read = async (url: string, ttl: number) => {
+  const response = await fetch(url, { cf: { cacheTtl: ttl, cacheEverything: true } } as RequestInit);
   if (!response.ok) throw new Error(`${url} returned ${response.status}`);
   return response.json();
 };
 
 // Cloudflare serves the files in dist by itself; only addresses without a file reach this.
 export default {
-  fetch(request) {
+  fetch(request: Request) {
     const url = new URL(request.url);
     return request.method === "GET" && url.pathname === "/comic" ? comic(url) : new Response("Not found", { status: 404 });
   },
 };
 
-async function comic(url) {
+async function comic(url: URL) {
   const seed = Number(url.searchParams.get("seed"));
   if (!Number.isSafeInteger(seed) || seed < 0) return new Response("seed must be a whole number", { status: 400 });
   try {
